@@ -361,6 +361,8 @@ a.crow:hover{color:var(--gold-hi)}
   .marquee .track{animation:none}
   .rv{opacity:1;transform:none}
 }
+.secs{margin-bottom:14px}
+.m-main img.wide{object-fit:contain;background:#efe7d6}
 </style>
 
 <div class="ann" id="ann" hidden></div>
@@ -420,8 +422,9 @@ a.crow:hover{color:var(--gold-hi)}
       <div class="eyebrow">A Coleção</div>
       <h2>Peças <span class="gold-text" style="font-style:italic">HØZEIR</span></h2>
       <div class="ornament"><i></i></div>
-      <p>Toca numa peça para ver todos os detalhes. Adiciona ao carrinho as que queres e encomenda pelo WhatsApp.</p>
+      <p>Roupa, bijuteria e acessórios. Toca numa peça para ver os detalhes, adiciona ao carrinho e encomenda pelo WhatsApp.</p>
     </div>
+    <div class="chips secs" id="secChips" role="tablist" aria-label="Secções"></div>
     <div class="tools">
       <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Procurar peça…" aria-label="Procurar peça" autocomplete="off"></label>
@@ -647,7 +650,34 @@ function norm(r){return{ref:r.ref,cat:r.category||'Outros',name:r.name,desc:r.de
 function today(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function promoOn(p){return p.price!=null&&p.promo>0&&(!p.promoEnds||p.promoEnds>=today())}
 function unit(p){return p.price==null?null:promoOn(p)?Math.round(p.price*(100-p.promo)/100):p.price}
-setProducts(FALLBACK);
+var BIJU=[{"ref": "HZ-076", "cat": "Pulseiras", "name": "Pulseira Flor", "desc": "Aço inoxidável banhado a ouro. Design floral, resistente à água.", "price": 6000, "sizes": [], "imgs": ["img/j/0.webp", "img/j/47.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-077", "cat": "Brincos", "name": "Brincos Aço Inoxidável 304", "desc": "Aço inoxidável 304 banhado a ouro. Resistentes à água, não escurecem.", "price": 4500, "sizes": [], "imgs": ["img/j/1.webp", "img/j/45.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-078", "cat": "Broches", "name": "Broche Coração Dourado", "desc": "Aço inoxidável banhado a ouro 18K. Formato de coração com brilho elegante.", "price": 5500, "sizes": [], "imgs": ["img/j/2.webp", "img/j/43.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-079", "cat": "Pulseiras", "name": "Pulseiras Aço Inoxidável 304", "desc": "Aço inox 304 banhado a ouro. Resistentes à água e à corrosão, não escurecem.", "price": 6000, "sizes": [], "imgs": ["img/j/3.webp", "img/j/48.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-080", "cat": "Acessórios", "name": "Anéis Clips para Lenço de Seda", "desc": "Seis modelos para prender o lenço de seda. Preço unitário.", "price": 2500, "sizes": [], "imgs": ["img/j/4.webp", "img/j/44.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-081", "cat": "Pulseiras", "name": "Pulseiras Elegância (par)", "desc": "Aço inoxidável banhado a ouro 18K. Preço por par.", "price": 6500, "sizes": [], "imgs": ["img/j/25.webp", "img/j/5.webp", "img/j/28.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-082", "cat": "Pulseiras", "name": "Pulseiras de Luxo", "desc": "Banhadas a ouro 18K, em aço inoxidável. Preço unitário.", "price": 6000, "sizes": [], "imgs": ["img/j/6.webp", "img/j/41.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-083", "cat": "Anéis", "name": "Anéis Esculturas Abstratas", "desc": "Banho de ouro com acabamento brilhante. Preço unitário.", "price": 1500, "sizes": [], "imgs": ["img/j/7.webp", "img/j/38.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-084", "cat": "Broches", "name": "Broche Flores", "desc": "Modelos florais inspirados na natureza. Preço unitário.", "price": 3000, "sizes": [], "imgs": ["img/j/8.webp", "img/j/39.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-085", "cat": "Broches", "name": "Broche Palma Dourada", "desc": "Aço inoxidável banhado a ouro 18K.", "price": 5500, "sizes": [], "imgs": ["img/j/9.webp", "img/j/46.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-086", "cat": "Presilhas & Laços", "name": "Presilha de Metal", "desc": "Metal dourado, firme e segura no cabelo.", "price": 5000, "sizes": [], "imgs": ["img/j/10.webp", "img/j/40.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-087", "cat": "Broches", "name": "Broche Senhora de Vermelho", "desc": "Design exclusivo com esmalte vermelho e pérola. Hipoalergénico.", "price": 3500, "sizes": [], "imgs": ["img/j/11.webp", "img/j/36.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-088", "cat": "Presilhas & Laços", "name": "Scrunchies Premium (5 un.)", "desc": "Lacinhos com detalhes brilhantes. Disponíveis só na cor vermelha.", "price": 6000, "sizes": [], "imgs": ["img/j/12.webp", "img/j/42.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-089", "cat": "Presilhas & Laços", "name": "Laços de Cetim", "desc": "Cores: preto, branco, azul-marinho, castanho e bordeaux. Preço unitário.", "price": 2000, "sizes": [], "imgs": ["img/j/13.webp", "img/j/27.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-090", "cat": "Broches", "name": "Broche Coração Anatómico", "desc": "Aço inoxidável, sem banho de cor. Símbolo de amor e força.", "price": 3500, "sizes": [], "imgs": ["img/j/14.webp", "img/j/32.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-091", "cat": "Broches", "name": "Broche Elegância", "desc": "Design clássico e atemporal, acabamento premium.", "price": 3500, "sizes": [], "imgs": ["img/j/15.webp", "img/j/29.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-092", "cat": "Broches", "name": "Broche S", "desc": "Aço inoxidável com acabamento polido.", "price": 4500, "sizes": [], "imgs": ["img/j/16.webp", "img/j/26.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-093", "cat": "Anéis", "name": "Anéis Banhados a Ouro 18K", "desc": "Aço inoxidável 304 banhado a ouro 18K. Preço unitário.", "price": 4500, "sizes": [], "imgs": ["img/j/17.webp", "img/j/35.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-094", "cat": "Brincos", "name": "Brincos Coleção Premium", "desc": "Doze modelos entre pérolas, flores e argolas. Preço por par.", "price": 4500, "sizes": [], "imgs": ["img/j/18.webp", "img/j/33.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-095", "cat": "Meias", "name": "Meias Altas Estampadas", "desc": "Meias transparentes com estampas exclusivas. Preço por par.", "price": 5500, "sizes": [], "imgs": ["img/j/20.webp", "img/j/19.webp", "img/j/30.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-096", "cat": "Pulseiras", "name": "Pulseira Minimalista", "desc": "Aço inoxidável com acabamento polido.", "price": 5000, "sizes": [], "imgs": ["img/j/21.webp", "img/j/37.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-097", "cat": "Presilhas & Laços", "name": "Presilha Coração", "desc": "Formato de coração, dourada e segura no cabelo.", "price": 3000, "sizes": [], "imgs": ["img/j/22.webp", "img/j/31.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-098", "cat": "Broches", "name": "Broche Máscara", "desc": "Peça artística de aço inoxidável com acabamento polido.", "price": 4500, "sizes": [], "imgs": ["img/j/c34.webp", "img/j/34.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-099", "cat": "Óculos", "name": "Óculos Cat-Eye Transparente", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/23.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-100", "cat": "Óculos", "name": "Óculos Cat-Eye Preto", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/24.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-101", "cat": "Broches", "name": "Broche Oval Dourado", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/49.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
+{"ref": "HZ-102", "cat": "Broches", "name": "Broche Mão OK", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/50.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false}];
+setProducts(FALLBACK.concat(BIJU));
 
 function $(s,r){return (r||document).querySelector(s)}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
@@ -675,10 +705,20 @@ var phrases=['Luxo não se anuncia. Reconhece-se.','Sua próxima obsessão','Sej
 var fav=[];try{fav=JSON.parse(localStorage.getItem('hozeir_fav')||'[]').filter(function(r){return byRef[r]})}catch(e){fav=[]}
 function saveFav(){try{localStorage.setItem('hozeir_fav',JSON.stringify(fav))}catch(e){}}
 var curCat='Tudo',curQ='',PAGE=24,shown=PAGE,drawn=0,curList=[];
+var ACC=['Pulseiras','Brincos','Anéis','Broches','Presilhas & Laços','Acessórios','Meias','Óculos'],curSec='all';
+function isAcc(p){return ACC.indexOf(p.cat)>-1}
+function inSec(p){return curSec==='all'||(curSec==='biju')===isAcc(p)}
 function renderChips(){
+  var sx=$('#secChips');sx.innerHTML='';
+  [['all','Tudo'],['roupa','Roupa'],['biju','Bijuteria & Acessórios']].forEach(function(s){
+    var n=P.filter(function(p){return s[0]==='all'||(s[0]==='biju')===isAcc(p)}).length;
+    var b=el('button','chip'+(curSec===s[0]?' on':''),esc(s[1])+' <small>'+n+'</small>');
+    b.onclick=function(){curSec=s[0];curCat='Tudo';renderChips();renderGrid()};sx.appendChild(b);
+  });
+  var list=P.filter(inSec),cc=['Tudo'].concat(list.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}),['Favoritos']);
   var box=$('#chips');box.innerHTML='';
-  cats.forEach(function(c){
-    var n=c==='Tudo'?P.length:c==='Favoritos'?fav.length:P.filter(function(p){return p.cat===c}).length;
+  cc.forEach(function(c){
+    var n=c==='Tudo'?list.length:c==='Favoritos'?fav.length:list.filter(function(p){return p.cat===c}).length;
     var b=el('button','chip'+(c===curCat?' on':''),(c==='Favoritos'?'♥ ':'')+esc(c)+' <small>'+n+'</small>');
     b.onclick=function(){curCat=c;renderChips();renderGrid()};box.appendChild(b);
   });
@@ -719,7 +759,7 @@ function renderGrid(){
   var q=curQ.trim().toLowerCase();
   curList=P.filter(function(p){
     var okc=curCat==='Tudo'||(curCat==='Favoritos'?fav.indexOf(p.ref)>-1:p.cat===curCat);
-    return okc&&(!q||(p.name+' '+p.cat+' '+p.ref).toLowerCase().indexOf(q)>-1)});
+    return okc&&inSec(p)&&(!q||(p.name+' '+p.cat+' '+p.ref).toLowerCase().indexOf(q)>-1)});
   shown=q?curList.length:PAGE;drawn=0;
   if(!curList.length){g.appendChild(el('div','empty',curCat==='Favoritos'&&!q?'Ainda não tens favoritos. Toca no coração das peças de que gostas.':'Nenhuma peça encontrada.'));return}
   drawMore();
@@ -816,13 +856,13 @@ var curP=null,selSize='';
 function openModal(p){
   closeAuth();curP=p;selSize='';
   $('#mCat').textContent=p.cat;$('#mTitle').textContent=p.name;$('#mRef').textContent='Ref. '+p.ref;
-  $('#mPrice').innerHTML=priceHTML(p);
+  $('#mPrice').className='price'+(p.price==null?' ask':'');$('#mPrice').style.fontSize=p.price==null?'1.3rem':'1.5rem';$('#mPrice').innerHTML=priceHTML(p);
   var d=$('#mDesc');d.textContent=p.desc||'';d.hidden=!p.desc;
   var sz=$('#mSizes');sz.innerHTML='';sz.hidden=!p.sizes.length;
   p.sizes.forEach(function(s){var b=el('button','sz',esc(s));b.type='button';b.onclick=function(){selSize=s;sz.classList.remove('need');[].forEach.call(sz.children,function(x){x.classList.toggle('on',x===b)})};sz.appendChild(b)});
   $('#mAdd').disabled=p.sold;$('#mAdd').textContent=p.sold?'Esgotado':'Adicionar ao carrinho';
   var main=$('#mMain'),th=$('#mThumbs');th.innerHTML='';
-  function show(k){main.innerHTML='<img src="'+esc(p.imgs[k])+'" alt="'+esc(p.name)+'">';[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
+  function show(k){var im=new Image();im.alt=p.name;im.onload=function(){im.classList.toggle('wide',im.naturalWidth/im.naturalHeight>.8)};im.src=p.imgs[k];main.innerHTML='';main.appendChild(im);[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
   p.imgs.forEach(function(s,k){var b=el('button','',"<img src='"+esc(s)+"' alt=''>");b.setAttribute('aria-label','Foto '+(k+1));b.onclick=function(){show(k)};th.appendChild(b)});
   th.style.display=p.imgs.length>1?'flex':'none';show(0);
   $('#mAsk').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá HØZEIR! Tenho interesse nesta peça: '+p.name+' (Ref. '+p.ref+'). Pode dar-me mais informações?');

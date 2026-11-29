@@ -103,6 +103,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px 8p
     <section id="t-orders"><div class="filters" id="ordFilters"></div><div id="ordList"></div></section>
 
     <section id="t-products" class="hide">
+      <div class="filters" id="secF"></div>
       <div class="tools"><input type="search" id="pq" placeholder="Procurar peça…"><button class="btn gold" id="newP">+ Nova peça</button><button class="btn" id="bulkBtn">Promoção em massa</button></div>
       <div class="plist" id="pList"></div>
     </section>
@@ -120,7 +121,8 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px 8p
 <div class="modal" id="mP"><div class="mbox">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="mpTitle">Peça</h2><button class="btn sm" id="mpClose">Fechar</button></div>
   <form id="fP" style="display:grid;gap:14px" novalidate>
-    <div class="row"><label class="fld">Referência<input name="ref" readonly></label><label class="fld">Categoria<input name="category" list="catList" required></label></div>
+    <div class="row"><label class="fld">Referência<input name="ref" readonly></label><label class="fld">Secção<select name="section"><option value="roupa">Roupa</option><option value="biju">Bijuteria &amp; Acessórios</option></select></label></div>
+    <label class="fld">Categoria (escolhe ou escreve uma nova)<input name="category" list="catList" required placeholder="Ex.: Vestidos, Brincos, Pulseiras"></label>
     <datalist id="catList"></datalist>
     <label class="fld">Nome<input name="name" required maxlength="120"></label>
     <label class="fld">Descrição (opcional)<textarea name="description" rows="3" maxlength="600"></textarea></label>
@@ -219,26 +221,29 @@ async function loadProducts(){
   var r=await sb.from('products').select('*').order('position',{ascending:true}).order('created_at',{ascending:true});
   if(r.error){toast(errPt(r.error));return}
   products=r.data||[];byRef={};products.forEach(function(p){byRef[p.ref]=p});
-  $('#catList').innerHTML=cats().map(function(c){return '<option value="'+esc(c)+'">'}).join('');
   renderProducts();renderOrders();
 }
-function cats(){return products.map(function(p){return p.category}).filter(function(c,i,a){return c&&a.indexOf(c)===i}).sort()}
+function cats(sec){return products.filter(function(p){return !sec||(p.section||'roupa')===sec}).map(function(p){return p.category}).filter(function(c,i,a){return c&&a.indexOf(c)===i}).sort()}
 function promoOn(p){return p.price!=null&&p.promo_percent&&(!p.promo_ends||p.promo_ends>=new Date().toISOString().slice(0,10))}
 function renderProducts(){
-  var q=$('#pq').value.trim().toLowerCase(),box=$('#pList');box.innerHTML='';
-  products.filter(function(p){return !q||(p.name+' '+p.ref+' '+p.category).toLowerCase().indexOf(q)>-1}).forEach(function(p){
+  drawSecF();var q=$('#pq').value.trim().toLowerCase(),box=$('#pList');box.innerHTML='';
+  products.filter(function(p){return (secF==='all'||(p.section||'roupa')===secF)&&(!q||(p.name+' '+p.ref+' '+p.category).toLowerCase().indexOf(q)>-1)}).forEach(function(p){
     var b=document.createElement('button');b.className='pr';
-    b.innerHTML='<img src="'+esc((p.images&&p.images[0])||'img/logo.webp')+'" alt="" loading="lazy"><div><b>'+esc(p.name)+'</b><small>'+esc(p.ref)+' · '+esc(p.category)+'</small><small>'+(p.price!=null?kz(p.price):'sem preço')+(promoOn(p)?'<span class="tag p">-'+p.promo_percent+'%</span>':'')+(p.is_new?'<span class="tag n">Novo</span>':'')+(p.sold_out?'<span class="tag p">Esgotado</span>':'')+(p.active?'':'<span class="tag">Oculta</span>')+'</small></div><span class="muted">Editar ›</span>';
+    b.innerHTML='<img src="'+esc((p.images&&p.images[0])||'img/logo.webp')+'" alt="" loading="lazy"><div><b>'+esc(p.name)+'</b><small>'+esc(p.ref)+' · '+((p.section==='biju')?'Bijuteria · ':'')+esc(p.category)+'</small><small>'+(p.price!=null?kz(p.price):'sem preço')+(promoOn(p)?'<span class="tag p">-'+p.promo_percent+'%</span>':'')+(p.is_new?'<span class="tag n">Novo</span>':'')+(p.sold_out?'<span class="tag p">Esgotado</span>':'')+(p.active?'':'<span class="tag">Oculta</span>')+'</small></div><span class="muted">Editar ›</span>';
     b.onclick=function(){openP(p)};box.appendChild(b)});
   if(!box.children.length)box.innerHTML='<p class="muted">Nenhuma peça.</p>';
 }
 $('#pq').oninput=renderProducts;
-var cur=null,curImgs=[];
+var cur=null,curImgs=[],secF='all';
+var SECS=[['all','Tudo'],['roupa','Roupa'],['biju','Bijuteria & Acessórios']];
+function drawSecF(){var f=$('#secF');f.innerHTML='';SECS.forEach(function(s){var n=products.filter(function(p){return s[0]==='all'||(p.section||'roupa')===s[0]}).length;var b=document.createElement('button');b.className='chip'+(secF===s[0]?' on':'');b.textContent=s[1]+' ('+n+')';b.onclick=function(){secF=s[0];renderProducts()};f.appendChild(b)})}
+function fillCats(sec){$('#catList').innerHTML=cats(sec).map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
+$('#fP').section.onchange=function(){fillCats(this.value)};
 function nextRef(){var m=0;products.forEach(function(p){var n=parseInt(String(p.ref).replace(/\D/g,''),10);if(n>m)m=n});m++;return 'HZ-'+(m<10?'00':m<100?'0':'')+m}
 function openP(p){
   cur=p||null;var f=$('#fP');f.reset();say('#pMsg','');
   $('#mpTitle').textContent=p?'Editar peça':'Nova peça';
-  f.ref.value=p?p.ref:nextRef();f.category.value=p?p.category:'';f.name.value=p?p.name:'';f.description.value=p&&p.description||'';
+  f.ref.value=p?p.ref:nextRef();f.section.value=p?(p.section||'roupa'):(secF==='biju'?'biju':'roupa');fillCats(f.section.value);f.category.value=p?p.category:'';f.name.value=p?p.name:'';f.description.value=p&&p.description||'';
   f.price.value=p&&p.price!=null?p.price:'';f.sizes.value=p&&p.sizes?p.sizes.join(', '):'';
   f.promo_percent.value=p&&p.promo_percent||'';f.promo_ends.value=p&&p.promo_ends||'';
   f.is_new.checked=!!(p&&p.is_new);f.sold_out.checked=!!(p&&p.sold_out);f.active.checked=p?!!p.active:true;
@@ -290,7 +295,7 @@ $('#fP').onsubmit=async function(e){
   if(price!=null&&(isNaN(price)||price<0)){say('#pMsg','Preço inválido.');return}
   var pr=f.promo_percent.value.trim()===''?null:parseInt(f.promo_percent.value,10);
   if(pr===0)pr=null;if(pr!=null&&(isNaN(pr)||pr<1||pr>90)){say('#pMsg','Promoção entre 1 e 90%.');return}
-  var row={ref:f.ref.value,name:name,category:cat,description:f.description.value.trim(),price:price,
+  var row={ref:f.ref.value,section:f.section.value,name:name,category:cat,description:f.description.value.trim(),price:price,
     sizes:f.sizes.value.split(',').map(function(s){return s.trim()}).filter(Boolean),images:curImgs,
     promo_percent:pr,promo_ends:pr&&f.promo_ends.value?f.promo_ends.value:null,
     is_new:f.is_new.checked,sold_out:f.sold_out.checked,active:f.active.checked};

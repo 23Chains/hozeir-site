@@ -307,7 +307,7 @@ a.crow:hover{color:var(--gold-hi)}
 .modal.on .m-box{transform:none}
 .m-gal{background:var(--bg-3);display:grid;grid-template-rows:1fr auto;min-height:0}
 .m-main{position:relative;aspect-ratio:2/3;max-height:78vh;width:100%;overflow:hidden;justify-self:center}
-.m-main img{width:100%;height:100%;object-fit:cover;object-position:center 20%;animation:fade .5s both}
+.m-main img{width:100%;height:100%;object-fit:contain;background:var(--bg-3);animation:fade .5s both;cursor:zoom-in}
 .m-thumbs{display:flex;gap:8px;padding:10px;justify-content:center}
 .m-thumbs button{width:54px;height:72px;border:1px solid var(--line);border-radius:4px;overflow:hidden;opacity:.55;transition:all .3s;padding:0}
 .m-thumbs button.on{opacity:1;border-color:var(--gold)}
@@ -337,7 +337,7 @@ a.crow:hover{color:var(--gold-hi)}
   .how-img{max-width:320px}
   .foot .cardimg img{margin-left:0}
   .m-box{grid-template-columns:1fr}
-  .m-main{max-height:52vh;aspect-ratio:auto;height:52vh}
+  .m-main{max-height:62vh;aspect-ratio:auto;height:62vh}
   .m-info{padding:24px 22px 26px}
   .sec-head{padding-block:64px 28px}
 }
@@ -362,7 +362,10 @@ a.crow:hover{color:var(--gold-hi)}
   .rv{opacity:1;transform:none}
 }
 .secs{margin-bottom:14px}
-.m-main img.wide{object-fit:contain;background:#efe7d6}
+#lb{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+#lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:rgba(40,36,28,.85);border:1px solid var(--gold-lo);color:var(--gold-hi);font-size:1.1rem}
 </style>
 
 <div class="ann" id="ann" hidden></div>
@@ -555,6 +558,7 @@ a.crow:hover{color:var(--gold-hi)}
   </div>
 </div>
 <div class="modal" id="amodal" role="dialog" aria-modal="true" aria-label="Conta"><div class="a-box"><button class="x m-x" id="aClose" aria-label="Fechar">✕</button><div id="aBody"></div></div></div>
+<div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" aria-label="Fechar">✕</button><img alt=""></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -864,7 +868,7 @@ function openModal(p){
   p.sizes.forEach(function(s){var b=el('button','sz',esc(s));b.type='button';b.onclick=function(){selSize=s;sz.classList.remove('need');[].forEach.call(sz.children,function(x){x.classList.toggle('on',x===b)})};sz.appendChild(b)});
   $('#mAdd').disabled=p.sold;$('#mAdd').textContent=p.sold?'Esgotado':'Adicionar ao carrinho';
   var main=$('#mMain'),th=$('#mThumbs');th.innerHTML='';
-  function show(k){var im=new Image();im.alt=p.name;im.onload=function(){im.classList.toggle('wide',im.naturalWidth/im.naturalHeight>.8)};im.src=p.imgs[k];main.innerHTML='';main.appendChild(im);[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
+  function show(k){var im=new Image();im.alt=p.name;im.src=p.imgs[k];main.innerHTML='';main.appendChild(im);[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
   p.imgs.forEach(function(s,k){var b=el('button','',"<img src='"+esc(s)+"' alt=''>");b.setAttribute('aria-label','Foto '+(k+1));b.onclick=function(){show(k)};th.appendChild(b)});
   th.style.display=p.imgs.length>1?'flex':'none';show(0);
   $('#mAsk').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá HØZEIR! Tenho interesse nesta peça: '+p.name+' (Ref. '+p.ref+'). Pode dar-me mais informações?');
@@ -872,6 +876,8 @@ function openModal(p){
 }
 function closeModal(){$('#modal').classList.remove('on');scrimOff()}
 $('#mClose').onclick=closeModal;
+$('#mMain').addEventListener('click',function(e){var i=e.target.closest('img');if(!i)return;$('#lb img').src=i.src;$('#lb').classList.add('on')});
+$('#lb').addEventListener('click',function(){this.classList.remove('on')});
 $('#mAdd').onclick=function(){
   if(!curP)return;
   if(curP.sizes.length&&!selSize){$('#mSizes').classList.add('need');toast('Escolhe o tamanho');return}
@@ -879,7 +885,7 @@ $('#mAdd').onclick=function(){
 };
 $('#modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
 $('#scrim').onclick=function(){closeCart();closeModal();closeAuth()};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCart();closeModal();closeAuth()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#lb').classList.contains('on')){$('#lb').classList.remove('on');return}closeCart();closeModal();closeAuth()}});
 var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2400)}
 function hashOpen(){var h=location.hash.slice(1).toUpperCase();if(/^HZ-\d+$/.test(h)&&byRef[h])openModal(byRef[h])}
 window.addEventListener('hashchange',hashOpen);

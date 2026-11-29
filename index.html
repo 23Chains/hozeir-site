@@ -1,5 +1,41 @@
 <!doctype html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}.ann{background:var(--gold);color:#140f07;text-align:center;padding:9px 16px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+.ann[hidden]{display:none}
+.acc-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);transition:all .3s;margin-left:auto}
+.acc-btn:hover{border-color:var(--gold);color:var(--gold-hi)}
+.acc-btn svg{width:18px;height:18px}
+nav.main{margin-left:0}
+@media (max-width:560px){.acc-btn .lbl{display:none}.acc-btn{padding:9px 12px}}
+.badge.promo{background:var(--wine);color:#fff}
+.price s{color:var(--muted);font-size:.85em;margin-right:4px}
+.price b{font-weight:400}
+.ip{font-size:.84rem;color:var(--gold-hi);margin:2px 0 6px}.ip s{color:var(--muted);margin-right:4px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}.sizes[hidden],#mDesc[hidden]{display:none}
+.sizes .sz{min-width:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ivory);font-size:.82rem;transition:all .25s}
+.sizes .sz.on{background:var(--gold);color:#140f07;border-color:var(--gold)}
+.sizes.need .sz{border-color:var(--wine);animation:bump .4s}
+.fld{display:grid;gap:6px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.fld input,.d-foot input[type=text],.d-foot input[type=tel]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ivory);font:inherit;font-size:.95rem;letter-spacing:0;text-transform:none;width:100%}
+.fld input:focus,.d-foot input:focus{outline:none;border-color:var(--gold)}
+.a-box{background:var(--bg-2);border:1px solid var(--gold-lo);border-radius:14px;width:min(460px,100%);max-height:100%;overflow:auto;padding:34px 28px 26px;position:relative;transform:translateY(24px) scale(.98);transition:transform .5s var(--ease)}
+.modal.on .a-box{transform:none}
+.a-box h2{font-size:2.2rem;margin:0 0 4px}
+.a-sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.a-box form{display:grid;gap:14px}
+.a-msg{font-size:.84rem;color:#ff9a9a;min-height:0;display:none}.a-msg.on{display:block}.a-msg.ok{color:var(--gold-hi)}
+.a-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:.78rem}
+.a-links button,.a-links a,.linkbtn{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px;font-size:.78rem}
+.linkbtn[hidden]{display:none}
+.a-h{font-size:1.4rem;margin:22px 0 8px;font-family:var(--display);font-weight:500}
+.mini-card{margin-top:14px;padding:18px}
+.mini-card .stamps{gap:8px}.mini-card .status{margin-top:12px;font-size:1.05rem}
+.ords{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ords li{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;align-items:center}
+.ords small{display:block;color:var(--muted);font-size:.72rem}.ordr{text-align:right}
+.st{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid var(--gold-lo);color:var(--gold-hi)}
+.st.entregue{background:var(--gold);color:#140f07}.st.cancelada{border-color:var(--wine);color:#ff9a9a}
+</style>
+</head><body>
 <title>HØZEIR</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="HØZEIR, Fashion &amp; Bijouterie Maison. Vestidos, fatos, conjuntos e kaftans em Luanda. Escolhe as peças e encomenda pelo WhatsApp.">
@@ -10,6 +46,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 /* Layout: preto e ouro, arco da identidade do cartão como moldura; hero em duas colunas, grelha de catálogo, drawer de carrinho */
 :root{
@@ -326,6 +363,7 @@ a.crow:hover{color:var(--gold-hi)}
 }
 </style>
 
+<div class="ann" id="ann" hidden></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#topo" aria-label="HØZEIR, início"><img src="img/logo.webp" alt="" width="44" height="44"><span>HØZEIR</span></a>
@@ -335,6 +373,7 @@ a.crow:hover{color:var(--gold-hi)}
       <a href="#encomendar">Como encomendar</a>
       <a href="#contacto">Contacto</a>
     </nav>
+    <button class="acc-btn" id="openAcc" aria-label="Conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="lbl" id="accLbl">Entrar</span></button>
     <button class="cart-btn" id="openCart" aria-label="Abrir carrinho">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
       <span class="lbl">Carrinho</span><span class="cart-count" id="cartCount">0</span>
@@ -406,22 +445,22 @@ a.crow:hover{color:var(--gold-hi)}
       <div class="eyebrow">Loyalty Card</div>
       <h2>Seja a <span class="gold-text" style="font-style:italic">rainha</span> das vantagens</h2>
       <div class="ornament"><i></i></div>
-      <p>Cada compra na HØZEIR conta. Pede o teu cartão de fidelidade na loja e acumula descontos.</p>
+      <p>Cada compra na HØZEIR conta. Recebe o cartão físico na entrega ou acompanha-o online com a tua conta.</p>
     </div>
     <div class="loyal-grid">
       <div class="card3d" id="tilt"><img src="img/card-loyalty.webp" alt="Cartão de fidelidade HØZEIR com oito corações, selo de 10% e coroa de 50%" loading="lazy"></div>
       <div>
         <div class="tiers">
-          <div class="tier"><b>10%</b><span><strong>5 compras</strong>Desconto de 10% nas tuas compras seguintes.</span></div>
-          <div class="tier"><b>50%</b><span><strong>10 compras</strong>50% de desconto, o prémio da rainha das vantagens.</span></div>
+          <div class="tier"><b>10%</b><span><strong>5.ª compra</strong>10% de desconto nessa compra.</span></div>
+          <div class="tier"><b>50%</b><span><strong>10.ª compra</strong>50% de desconto nessa compra, o prémio da rainha das vantagens.</span></div>
         </div>
         <div class="tracker">
-          <h3>Acompanha as tuas compras</h3>
-          <p class="note">Toca em “Marcar compra” para ver como o cartão se enche. O registo oficial é feito na loja.</p>
+          <h3>O teu cartão online</h3>
+          <p class="note">Conta opcional: cria uma conta e vê aqui o teu cartão sempre que quiseres. Contam as compras entregues. O cartão físico continua a existir.</p>
           <div class="stamps" id="stamps"></div>
           <div class="track-foot">
             <div class="status" id="status"></div>
-            <div style="display:flex;gap:8px"><button class="mini" id="stampAdd">Marcar compra</button><button class="mini ghost" id="stampReset">Limpar</button></div>
+            <div id="trkAct" style="display:flex;gap:8px;flex-wrap:wrap"></div>
           </div>
         </div>
       </div>
@@ -437,8 +476,8 @@ a.crow:hover{color:var(--gold-hi)}
       <h2 style="font-size:clamp(2.2rem,4.4vw,3.6rem);margin-top:12px">Escolhe as peças. <span class="gold-text" style="font-style:italic">Nós tratamos do resto.</span></h2>
       <ol class="steps">
         <li><div><b>Escolhe a coleção</b><span>Navega pelas categorias e adiciona ao carrinho as peças que gostaste.</span></div></li>
-        <li><div><b>Revê o carrinho</b><span>Ajusta as quantidades e diz-nos o teu nome. Se tens o Loyalty Card, assinala.</span></div></li>
-        <li><div><b>Encomenda no WhatsApp</b><span>Um toque abre a conversa com a lista das peças já escrita. É só enviar.</span></div></li>
+        <li><div><b>Revê o carrinho</b><span>Ajusta as quantidades e confirma o teu nome. Se tens conta, o desconto do Loyalty Card aplica-se sozinho.</span></div></li>
+        <li><div><b>Encomenda no WhatsApp</b><span>Registamos a encomenda e abrimos a conversa com a lista já escrita. É só enviar.</span></div></li>
       </ol>
       <button class="btn btn-gold" id="ctaCart">Abrir o meu carrinho</button>
     </div>
@@ -482,14 +521,14 @@ a.crow:hover{color:var(--gold-hi)}
   <div class="d-body" id="items"></div>
   <div class="d-foot" id="dfoot">
     <div class="tot"><span>Peças</span><b id="totN">0</b></div>
+    <div class="tot" id="subRow" hidden><span>Subtotal</span><b id="subP"></b></div>
+    <div class="tot" id="loyRow" hidden><span>Loyalty Card</span><b id="loyP"></b></div>
     <div class="tot" id="totPriceRow" hidden><span>Total</span><b id="totP"></b></div>
-    <input type="text" id="cname" placeholder="O teu nome (opcional)" autocomplete="name" aria-label="O teu nome">
-    <label class="check"><input type="checkbox" id="cloyal"> Tenho o Loyalty Card HØZEIR</label>
-    <a class="btn btn-wa" id="orderBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.100-1.500-1.100-2.900s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.900.9c.3.1.4.2.5.3.1.2.1.8-.1 1.400Z"/></svg>
-      Encomendar no WhatsApp
-    </a>
-    <p class="hint">Abre o WhatsApp com a lista das tuas peças. Preços e tamanhos confirmamos na conversa.</p>
+    <input type="text" id="cname" placeholder="O teu nome" autocomplete="name" aria-label="O teu nome">
+    <input type="tel" id="cphone" placeholder="O teu telemóvel (opcional)" autocomplete="tel" aria-label="O teu telemóvel">
+    <button type="button" class="linkbtn" id="loyHint">Tens conta? Entra para aplicar o desconto do Loyalty Card</button>
+    <button type="button" class="btn btn-wa" id="orderBtn" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.100-1.500-1.100-2.900s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.900.9c.3.1.4.2.5.3.1.2.1.8-.1 1.400Z"/></svg> Encomendar no WhatsApp</button>
+    <p class="hint">Registamos a encomenda e abrimos o WhatsApp com a lista das peças. Confirmamos tudo na conversa.</p>
   </div>
 </aside>
 
@@ -502,6 +541,8 @@ a.crow:hover{color:var(--gold-hi)}
       <h2 id="mTitle"></h2>
       <div class="ornament" style="justify-content:flex-start"><i></i></div>
       <p id="mRef"></p>
+      <p id="mDesc" hidden></p>
+      <div class="sizes" id="mSizes" hidden></div>
       <div class="price ask" id="mPrice" style="font-size:1.3rem"></div>
       <div class="m-actions">
         <button class="btn btn-gold" id="mAdd">Adicionar ao carrinho</button>
@@ -510,17 +551,16 @@ a.crow:hover{color:var(--gold-hi)}
     </div>
   </div>
 </div>
+<div class="modal" id="amodal" role="dialog" aria-modal="true" aria-label="Conta"><div class="a-box"><button class="x m-x" id="aClose" aria-label="Fechar">✕</button><div id="aBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
 'use strict';
 var WA='244936958383';
-/* Para ativar preços/tamanhos mais tarde: preencher PRICES['HZ-001']=15000 e SIZES['HZ-001']=['S','M','L'] (Kz) */
-var PRICES={}, SIZES={};
-
-/* catálogo: [categoria, nome, [fotos]] */
-var P=[
+var SB_URL='https://mrgufwntnhctaqlnjzqp.supabase.co',SB_KEY='sb_publishable_4KQtNK26fy3_Dr1VAJiT1Q_PgujLaI9';
+var sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+var FALLBACK=[
 ['Fatos','Fato Blazer Verde Esmeralda',[85]],
 ['Vestidos','Vestido Midi Laranja com Cinto',[20]],
 ['Conjuntos','Conjunto Cetim Azul Royal',[10,12,46,47]],
@@ -596,14 +636,24 @@ var P=[
 ['Vestidos','Vestido Camisa Preto',[51]],
 ['Macacões','Macacão Floral',[39]],
 ['Conjuntos','Conjunto Colete Branco',[76]]
-].map(function(r,i){var n=i+1;return{ref:'HZ-'+(n<10?'00':n<100?'0':'')+n,cat:r[0],name:r[1],imgs:r[2].map(function(g){return 'img/p/'+g+'.webp'})}});
-var byRef={};P.forEach(function(p){byRef[p.ref]=p});
+].map(function(r,i){var n=i+1;return{ref:'HZ-'+(n<10?'00':n<100?'0':'')+n,cat:r[0],name:r[1],imgs:r[2].map(function(g){return 'img/p/'+g+'.webp'}),desc:'',price:null,sizes:[],promo:0,promoEnds:null,isNew:false,sold:false}});
+var P=[],byRef={},cats=['Tudo','Favoritos'];
+function setProducts(list){
+  P=list;byRef={};P.forEach(function(p){byRef[p.ref]=p});
+  cats=['Tudo'].concat(P.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}),['Favoritos']);
+  if(typeof curCat!=='undefined'&&cats.indexOf(curCat)<0)curCat='Tudo';
+}
+function norm(r){return{ref:r.ref,cat:r.category||'Outros',name:r.name,desc:r.description||'',price:r.price!=null?Number(r.price):null,sizes:r.sizes||[],imgs:(r.images&&r.images.length)?r.images:['img/logo.webp'],promo:r.promo_percent||0,promoEnds:r.promo_ends||null,isNew:!!r.is_new,sold:!!r.sold_out}}
+function today(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function promoOn(p){return p.price!=null&&p.promo>0&&(!p.promoEnds||p.promoEnds>=today())}
+function unit(p){return p.price==null?null:promoOn(p)?Math.round(p.price*(100-p.promo)/100):p.price}
+setProducts(FALLBACK);
 
 function $(s,r){return (r||document).querySelector(s)}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function kz(n){return new Intl.NumberFormat('pt-AO').format(n)+' Kz'}
-function priceHTML(p){return PRICES[p.ref]?'<span class="price">'+kz(PRICES[p.ref])+'</span>':'<span class="price ask">Preço no WhatsApp</span>'}
+function priceHTML(p){if(p.price==null)return '<span class="price ask">Preço no WhatsApp</span>';if(promoOn(p))return '<span class="price"><s>'+kz(p.price)+'</s><b>'+kz(unit(p))+'</b></span>';return '<span class="price">'+kz(p.price)+'</span>'}
 
 /* marquee */
 var phrases=['Luxo não se anuncia. Reconhece-se.','Sua próxima obsessão','Seja a rainha das vantagens','Junte-se a nós','Fashion & Bijouterie Maison'];
@@ -622,10 +672,8 @@ var phrases=['Luxo não se anuncia. Reconhece-se.','Sua próxima obsessão','Sej
 })();
 
 /* catalogue */
-var NEW={}, SOLD={}; /* ex.: SOLD['HZ-005']=1; NEW['HZ-010']=1 */
 var fav=[];try{fav=JSON.parse(localStorage.getItem('hozeir_fav')||'[]').filter(function(r){return byRef[r]})}catch(e){fav=[]}
 function saveFav(){try{localStorage.setItem('hozeir_fav',JSON.stringify(fav))}catch(e){}}
-var cats=['Tudo'].concat(P.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}),['Favoritos']);
 var curCat='Tudo',curQ='',PAGE=24,shown=PAGE,drawn=0,curList=[];
 function renderChips(){
   var box=$('#chips');box.innerHTML='';
@@ -637,15 +685,15 @@ function renderChips(){
 }
 var heartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.4C1.1 8.2 3 4.8 6.4 4.8c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.4 0 5.3 3.4 3.9 6.8C19.5 16.4 12 21 12 21Z"/></svg>';
 function makeCard(p,k){
-  var sold=!!SOLD[p.ref];
+  var sold=p.sold,lbl=sold?'Esgotado':p.sizes.length?'Escolher tamanho':'Adicionar ao carrinho';
   var c=el('article','card'+(sold?' soldout':''));c.style.setProperty('--i',Math.min(k,12));
-  var imgs='<img src="'+p.imgs[0]+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">'+(p.imgs[1]?'<img src="'+p.imgs[1]+'" alt="" loading="lazy" decoding="async">':'');
-  var bd='<span class="badges">'+(sold?'<span class="badge sold">Esgotado</span>':'')+(NEW[p.ref]&&!sold?'<span class="badge new">Novo</span>':'')+'<span class="badge">'+esc(p.cat)+'</span></span>';
+  var imgs='<img src="'+esc(p.imgs[0])+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">'+(p.imgs[1]?'<img src="'+p.imgs[1]+'" alt="" loading="lazy" decoding="async">':'');
+  var bd='<span class="badges">'+(sold?'<span class="badge sold">Esgotado</span>':'')+(p.isNew&&!sold?'<span class="badge new">Novo</span>':'')+(promoOn(p)&&!sold?'<span class="badge promo">-'+p.promo+'%</span>':'')+'<span class="badge">'+esc(p.cat)+'</span></span>';
   var on=fav.indexOf(p.ref)>-1;
   c.innerHTML='<div class="tw"><button class="thumb" aria-label="Ver '+esc(p.name)+'">'+imgs+'<span class="quick">Ver detalhes</span></button>'+bd
     +'<button class="fav'+(on?' on':'')+'" aria-label="Guardar nos favoritos" aria-pressed="'+on+'">'+heartSvg+'</button></div>'
     +'<div class="meta"><div><div class="ref">'+p.ref+'</div><h3>'+esc(p.name)+'</h3></div>'+priceHTML(p)+'</div>'
-    +'<button class="add" data-ref="'+p.ref+'"'+(sold?' disabled':'')+'>'+(sold?'Esgotado':'Adicionar ao carrinho')+'</button>';
+    +'<button class="add" data-ref="'+p.ref+'"'+(sold?' disabled':'')+'>'+lbl+'</button>';
   $('.thumb',c).onclick=function(){openModal(p)};
   var f=$('.fav',c);
   f.onclick=function(){
@@ -653,7 +701,7 @@ function makeCard(p,k){
     var now=i<0;f.classList.toggle('on',now);f.setAttribute('aria-pressed',now);f.classList.remove('pop');void f.offsetWidth;if(now)f.classList.add('pop');
     renderChips();if(curCat==='Favoritos'&&!now)renderGrid();else if(now)toast('Guardado nos favoritos');
   };
-  $('.add',c).onclick=function(e){add(p.ref);var b=e.currentTarget;b.classList.add('done');b.textContent='Adicionado ✓';setTimeout(function(){b.classList.remove('done');b.textContent='Adicionar ao carrinho'},1400)};
+  $('.add',c).onclick=function(e){if(p.sizes.length){openModal(p);toast('Escolhe o tamanho');return}add(p.ref,'');var b=e.currentTarget;b.classList.add('done');b.textContent='Adicionado ✓';setTimeout(function(){b.classList.remove('done');b.textContent=lbl},1400)};
   return c;
 }
 function drawMore(){
@@ -681,21 +729,34 @@ renderChips();renderGrid();
 
 /* cart */
 var cart=[];
-try{cart=JSON.parse(localStorage.getItem('hozeir_cart')||'[]').filter(function(i){return byRef[i.ref]&&i.n>0})}catch(e){cart=[]}
+try{cart=JSON.parse(localStorage.getItem('hozeir_cart')||'[]').filter(function(i){return i&&i.ref&&i.n>0})}catch(e){cart=[]}
 function save(){try{localStorage.setItem('hozeir_cart',JSON.stringify(cart))}catch(e){}}
-function add(ref){var it=cart.filter(function(i){return i.ref===ref})[0];if(it)it.n++;else cart.push({ref:ref,n:1});save();renderCart();toast('Adicionado ao carrinho');var c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-function setN(ref,d){var it=cart.filter(function(i){return i.ref===ref})[0];if(!it)return;it.n+=d;if(it.n<1)cart=cart.filter(function(i){return i!==it});save();renderCart()}
-function rm(ref){cart=cart.filter(function(i){return i.ref!==ref});save();renderCart()}
+function sane(){cart=cart.filter(function(i){var p=byRef[i.ref];return p&&!p.sold&&i.n>0&&(!p.sizes.length||p.sizes.indexOf(i.size)>-1)});save()}
+sane();
+function find(ref,size){return cart.filter(function(i){return i.ref===ref&&(i.size||'')===(size||'')})[0]}
+function add(ref,size){size=size||'';var it=find(ref,size);if(it)it.n=Math.min(20,it.n+1);else cart.push({ref:ref,n:1,size:size});save();renderCart();toast('Adicionado ao carrinho');var c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+function setN(it,d){it.n=Math.min(20,it.n+d);if(it.n<1)cart=cart.filter(function(x){return x!==it});save();renderCart()}
+function rm(it){cart=cart.filter(function(x){return x!==it});save();renderCart()}
 function total(){return cart.reduce(function(a,i){return a+i.n},0)}
-function message(){
-  var L=['Olá HØZEIR! Quero fazer uma encomenda:',''];
-  cart.forEach(function(i,k){var p=byRef[i.ref];L.push((k+1)+'. '+p.name+' (Ref. '+p.ref+') x'+i.n+(PRICES[p.ref]?' - '+kz(PRICES[p.ref]*i.n):''))});
-  L.push('');L.push('Total: '+total()+' peça'+(total()>1?'s':''));
-  var sum=cart.reduce(function(a,i){return a+(PRICES[i.ref]||0)*i.n},0);
-  if(sum&&cart.every(function(i){return PRICES[i.ref]}))L.push('Valor: '+kz(sum));
-  var nm=$('#cname').value.trim();if(nm)L.push('Nome: '+nm);
-  if($('#cloyal').checked)L.push('Tenho o Loyalty Card HØZEIR.');
-  L.push('');L.push('Podem confirmar a disponibilidade, os tamanhos e os preços? Obrigado!');
+function calc(){
+  var sub=0,all=true;
+  cart.forEach(function(i){var u=unit(byRef[i.ref]);if(u==null)all=false;else sub+=u*i.n});
+  var pct=(user&&loy&&loy.next_percent)?loy.next_percent:0;
+  return{sub:sub,all:all&&cart.length>0,pct:pct,total:all?Math.round(sub*(100-pct)/100):null};
+}
+function lineList(r){
+  if(r)return r.items.map(function(i){return{name:i.name,ref:i.ref,size:i.size,qty:i.qty,unit:i.unit_price,promo:i.promo_percent}});
+  return cart.map(function(i){var p=byRef[i.ref];return{name:p.name,ref:p.ref,size:i.size,qty:i.n,unit:unit(p),promo:promoOn(p)?p.promo:null}});
+}
+function buildMsg(r,name,phone){
+  var L=['Olá HØZEIR! Quero fazer uma encomenda'+(r?' ('+r.code+')':'')+':',''],pieces=0;
+  lineList(r).forEach(function(l,k){pieces+=l.qty;L.push((k+1)+'. '+l.name+' (Ref. '+l.ref+')'+(l.size?' · Tam. '+l.size:'')+' x'+l.qty+(l.unit!=null?' - '+kz(l.unit*l.qty)+(l.promo?' (promo -'+l.promo+'%)':''):''))});
+  L.push('');L.push('Total: '+pieces+' peça'+(pieces>1?'s':''));
+  var c=r?{all:r.total!=null,sub:r.subtotal,pct:r.loyalty_percent,total:r.total}:calc();
+  if(c.all){if(c.pct>0){L.push('Subtotal: '+kz(c.sub));L.push('Desconto Loyalty Card: -'+c.pct+'%')}L.push('Valor a pagar: '+kz(c.total))}
+  else L.push('Preços a confirmar na conversa.');
+  if(name)L.push('Nome: '+name);if(phone)L.push('Telemóvel: '+phone);
+  L.push('');L.push('Podem confirmar a disponibilidade e a entrega? Obrigado!');
   return L.join('\n');
 }
 function renderCart(){
@@ -703,57 +764,198 @@ function renderCart(){
   var box=$('#items');box.innerHTML='';
   if(!cart.length){box.innerHTML='<div class="d-empty"><b>Ainda vazio</b>Adiciona peças da coleção para começar a tua encomenda.</div>'}
   cart.forEach(function(i){
-    var p=byRef[i.ref],r=el('div','item');
-    r.innerHTML='<img src="'+p.imgs[0]+'" alt="">'
-      +'<div><small>'+p.ref+'</small><h4>'+esc(p.name)+'</h4><div class="qty"><button aria-label="Menos">−</button><span>'+i.n+'</span><button aria-label="Mais">+</button></div></div>'
+    var p=byRef[i.ref],u=unit(p),r=el('div','item');
+    r.innerHTML='<img src="'+esc(p.imgs[0])+'" alt="">'
+      +'<div><small>'+p.ref+(i.size?' · Tam. '+esc(i.size):'')+'</small><h4>'+esc(p.name)+'</h4>'
+      +(u!=null?'<div class="ip">'+(promoOn(p)?'<s>'+kz(p.price)+'</s> ':'')+kz(u)+'</div>':'')
+      +'<div class="qty"><button aria-label="Menos">−</button><span>'+i.n+'</span><button aria-label="Mais">+</button></div></div>'
       +'<button class="rm">Remover</button>';
-    var b=r.querySelectorAll('.qty button');b[0].onclick=function(){setN(i.ref,-1)};b[1].onclick=function(){setN(i.ref,1)};
-    $('.rm',r).onclick=function(){rm(i.ref)};box.appendChild(r);
+    var b=r.querySelectorAll('.qty button');b[0].onclick=function(){setN(i,-1)};b[1].onclick=function(){setN(i,1)};
+    $('.rm',r).onclick=function(){rm(i)};box.appendChild(r);
   });
-  var sum=cart.reduce(function(a,i){return a+(PRICES[i.ref]||0)*i.n},0);
-  $('#totPriceRow').hidden=!(sum&&cart.every(function(i){return PRICES[i.ref]}));$('#totP').textContent=kz(sum);
-  updateOrder();
+  var c=calc();
+  $('#subRow').hidden=!(c.all&&c.pct>0);$('#subP').textContent=kz(c.sub);
+  $('#loyRow').hidden=!(c.all&&c.pct>0);$('#loyP').textContent='-'+c.pct+'%';
+  $('#totPriceRow').hidden=!c.all;$('#totP').textContent=c.all?kz(c.total):'';
+  $('#loyHint').hidden=!!user;
+  $('#orderBtn').disabled=!cart.length;
 }
-function updateOrder(){
-  var b=$('#orderBtn');
-  if(!cart.length){b.setAttribute('aria-disabled','true');b.href='#';return}
-  b.removeAttribute('aria-disabled');b.href='https://wa.me/'+WA+'?text='+encodeURIComponent(message());
-}
-$('#cname').addEventListener('input',updateOrder);$('#cloyal').addEventListener('change',updateOrder);
-$('#orderBtn').addEventListener('click',function(e){if(!cart.length)e.preventDefault()});
+var ordering=false;
+$('#orderBtn').addEventListener('click',async function(){
+  if(!cart.length||ordering)return;
+  var name=$('#cname').value.trim(),phone=$('#cphone').value.trim();
+  if(!name){toast('Escreve o teu nome');$('#cname').focus();return}
+  ordering=true;var btn=this,old=btn.innerHTML;btn.disabled=true;btn.textContent='A preparar…';
+  var w=null;try{w=window.open('','_blank')}catch(e){}
+  var r=null,stop=false;
+  if(sb){
+    try{
+      var res=await sb.rpc('create_order',{p_name:name,p_phone:phone,p_note:'',p_items:cart.map(function(i){return{ref:i.ref,qty:i.n,size:i.size||null}})});
+      if(res.error)throw res.error;r=res.data;
+    }catch(err){
+      var m=String((err&&err.message)||'');
+      if(/Peca (indisponivel|esgotada)/i.test(m)){stop=true;toast('Uma peça já não está disponível. Atualizámos a lista.');loadData()}
+    }
+  }
+  if(stop){if(w)try{w.close()}catch(e){}}
+  else{
+    var url='https://wa.me/'+WA+'?text='+encodeURIComponent(buildMsg(r,name,phone));
+    if(w&&!w.closed)w.location.href=url;else location.href=url;
+    if(r){cart=[];save();renderCart();toast('Encomenda '+r.code+' registada');if(user)setUser(user)}
+  }
+  ordering=false;btn.innerHTML=old;btn.disabled=!cart.length;
+});
+$('#loyHint').onclick=function(){openAuth('login')};
 
 /* drawer / modal */
-var lastFocus=null;
-function openCart(){closeModal();lastFocus=document.activeElement;$('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#scrim').classList.add('on');setTimeout(function(){$('#closeCart').focus()},300)}
-function closeCart(){$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');if(!$('#modal').classList.contains('on'))$('#scrim').classList.remove('on')}
+function scrimOff(){if(!$('#drawer').classList.contains('on')&&!$('#modal').classList.contains('on')&&!$('#amodal').classList.contains('on'))$('#scrim').classList.remove('on')}
+function openCart(){closeModal();closeAuth();$('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#scrim').classList.add('on');setTimeout(function(){$('#closeCart').focus()},300)}
+function closeCart(){$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');scrimOff()}
 $('#openCart').onclick=openCart;$('#closeCart').onclick=closeCart;$('#ctaCart').onclick=openCart;
-var curP=null;
+var curP=null,selSize='';
 function openModal(p){
-  curP=p;$('#mCat').textContent=p.cat;$('#mTitle').textContent=p.name;$('#mRef').textContent='Ref. '+p.ref;
-  $('#mPrice').innerHTML=priceHTML(p);$('#mAdd').disabled=!!SOLD[p.ref];$('#mAdd').textContent=SOLD[p.ref]?'Esgotado':'Adicionar ao carrinho';
+  closeAuth();curP=p;selSize='';
+  $('#mCat').textContent=p.cat;$('#mTitle').textContent=p.name;$('#mRef').textContent='Ref. '+p.ref;
+  $('#mPrice').innerHTML=priceHTML(p);
+  var d=$('#mDesc');d.textContent=p.desc||'';d.hidden=!p.desc;
+  var sz=$('#mSizes');sz.innerHTML='';sz.hidden=!p.sizes.length;
+  p.sizes.forEach(function(s){var b=el('button','sz',esc(s));b.type='button';b.onclick=function(){selSize=s;sz.classList.remove('need');[].forEach.call(sz.children,function(x){x.classList.toggle('on',x===b)})};sz.appendChild(b)});
+  $('#mAdd').disabled=p.sold;$('#mAdd').textContent=p.sold?'Esgotado':'Adicionar ao carrinho';
   var main=$('#mMain'),th=$('#mThumbs');th.innerHTML='';
-  function show(k){main.innerHTML='<img src="'+p.imgs[k]+'" alt="'+esc(p.name)+'">';[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
-  p.imgs.forEach(function(s,k){var b=el('button','',"<img src='"+s+"' alt=''>");b.setAttribute('aria-label','Foto '+(k+1));b.onclick=function(){show(k)};th.appendChild(b)});
+  function show(k){main.innerHTML='<img src="'+esc(p.imgs[k])+'" alt="'+esc(p.name)+'">';[].forEach.call(th.children,function(b,j){b.classList.toggle('on',j===k)})}
+  p.imgs.forEach(function(s,k){var b=el('button','',"<img src='"+esc(s)+"' alt=''>");b.setAttribute('aria-label','Foto '+(k+1));b.onclick=function(){show(k)};th.appendChild(b)});
   th.style.display=p.imgs.length>1?'flex':'none';show(0);
   $('#mAsk').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá HØZEIR! Tenho interesse nesta peça: '+p.name+' (Ref. '+p.ref+'). Pode dar-me mais informações?');
-  $('#modal').classList.add('on');$('#scrim').classList.add('on');lastFocus=document.activeElement;setTimeout(function(){$('#mClose').focus()},200);
+  $('#modal').classList.add('on');$('#scrim').classList.add('on');setTimeout(function(){$('#mClose').focus()},200);
 }
-function closeModal(){$('#modal').classList.remove('on');if(!$('#drawer').classList.contains('on'))$('#scrim').classList.remove('on')}
+function closeModal(){$('#modal').classList.remove('on');scrimOff()}
 $('#mClose').onclick=closeModal;
-$('#mAdd').onclick=function(){if(curP){add(curP.ref);closeModal()}};
+$('#mAdd').onclick=function(){
+  if(!curP)return;
+  if(curP.sizes.length&&!selSize){$('#mSizes').classList.add('need');toast('Escolhe o tamanho');return}
+  add(curP.ref,selSize);closeModal();
+};
 $('#modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
-$('#scrim').onclick=function(){closeCart();closeModal()};
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCart();closeModal()}});
-var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1800)}
-renderCart();
+$('#scrim').onclick=function(){closeCart();closeModal();closeAuth()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCart();closeModal();closeAuth()}});
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2400)}
+function hashOpen(){var h=location.hash.slice(1).toUpperCase();if(/^HZ-\d+$/.test(h)&&byRef[h])openModal(byRef[h])}
+window.addEventListener('hashchange',hashOpen);
 
-/* loyalty tracker (simulação guardada só neste dispositivo) */
-(function(){
-  var KEY='hozeir_stamps',n=0;
-  try{n=Math.min(10,Math.max(0,parseInt(localStorage.getItem(KEY)||'0',10)||0))}catch(e){}
-  var box=$('#stamps');
-  var heart='M50 88C20 62 6 46 6 30 6 16 17 8 29 8c9 0 17 5 21 13 4-8 12-13 21-13 12 0 23 8 23 22 0 16-14 32-44 58Z';
-  var crown='M8 82 L4 28 L30 52 L50 14 L70 52 L96 28 L92 82 Z';
+/* conta (opcional) */
+var user=null,prof=null,loy=null,orders=[],authMode='login';
+var STATUS={pendente:'Pendente',confirmada:'Confirmada',entregue:'Entregue',cancelada:'Cancelada'};
+function errPt(e){
+  var m=String((e&&e.message)||e||'');
+  if(/Invalid login/i.test(m))return 'Email ou palavra-passe incorretos.';
+  if(/already registered|already been registered/i.test(m))return 'Este email já tem conta. Tenta entrar.';
+  if(/at least|weak/i.test(m))return 'A palavra-passe precisa de pelo menos 6 caracteres.';
+  if(/not confirmed/i.test(m))return 'Confirma primeiro o teu email (vê a caixa de entrada).';
+  if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Espera um pouco e tenta de novo.';
+  if(/valid email|invalid format/i.test(m))return 'Escreve um email válido.';
+  return 'Não foi possível. Tenta de novo.';
+}
+async function setUser(u){
+  user=u||null;prof=null;loy=null;orders=[];
+  if(user&&sb){
+    try{
+      var a=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),sb.rpc('my_loyalty'),sb.from('orders').select('code,status,total,created_at,items').order('created_at',{ascending:false}).limit(20)]);
+      prof=a[0].data;loy=a[1].data;orders=a[2].data||[];
+    }catch(e){}
+  }
+  paintAcc();
+}
+function paintAcc(){
+  var nm=(prof&&prof.full_name)||(user&&user.user_metadata&&user.user_metadata.full_name)||'';
+  $('#accLbl').textContent=user?(nm.split(' ')[0]||'Conta'):'Entrar';
+  if(user){if(!$('#cname').value)$('#cname').value=nm;if(!$('#cphone').value)$('#cphone').value=(prof&&prof.phone)||''}
+  paintLoyalty();renderCart();
+  if($('#amodal').classList.contains('on')&&(authMode==='account'||user))renderAuth('account');
+}
+function initAuth(){
+  if(!sb)return;
+  sb.auth.getSession().then(function(s){setUser(s.data.session&&s.data.session.user)});
+  sb.auth.onAuthStateChange(function(ev,sess){
+    setTimeout(function(){
+      if(ev==='PASSWORD_RECOVERY'){openAuth('recover');return}
+      if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED'){var nu=sess&&sess.user;if((nu&&nu.id)!==(user&&user.id))setUser(nu)}
+    },0);
+  });
+}
+$('#openAcc').onclick=function(){openAuth()};
+$('#aClose').onclick=closeAuth;
+function openAuth(mode){closeCart();closeModal();renderAuth(mode||(user?'account':'login'));$('#amodal').classList.add('on');$('#scrim').classList.add('on')}
+function closeAuth(){$('#amodal').classList.remove('on');scrimOff()}
+function fld(label,name,type,ac,extra){return '<label class="fld"><span>'+label+'</span><input name="'+name+'" type="'+type+'" autocomplete="'+ac+'" '+(extra||'')+'></label>'}
+function renderAuth(mode,msg){
+  authMode=mode;var b=$('#aBody'),h='';
+  if(!sb){b.innerHTML='<h2>Conta</h2><p class="a-sub">O serviço de contas não está disponível neste momento. Podes encomendar normalmente pelo carrinho.</p>';return}
+  if(mode==='login')h='<h2>Entrar</h2><p class="a-sub">A conta é opcional. Serve para teres o teu Loyalty Card online.</p><form id="aForm" novalidate>'+fld('Email','email','email','email','required')+fld('Palavra-passe','pw','password','current-password','required')+'<div class="a-msg" id="aMsg" role="alert"></div><button class="btn btn-gold" type="submit">Entrar</button></form><div class="a-links"><button type="button" data-m="forgot">Esqueci a palavra-passe</button><button type="button" data-m="signup">Criar conta</button></div>';
+  else if(mode==='signup')h='<h2>Criar conta</h2><p class="a-sub">Em poucos segundos tens o teu cartão de fidelidade online.</p><form id="aForm" novalidate>'+fld('Nome','name','text','name','required')+fld('Telemóvel / WhatsApp','phone','tel','tel')+fld('Email','email','email','email','required')+fld('Palavra-passe (mín. 6)','pw','password','new-password','required minlength="6"')+'<div class="a-msg" id="aMsg" role="alert"></div><button class="btn btn-gold" type="submit">Criar conta</button></form><div class="a-links"><button type="button" data-m="login">Já tenho conta</button></div>';
+  else if(mode==='forgot')h='<h2>Recuperar acesso</h2><p class="a-sub">Enviamos um link para o teu email para escolheres uma nova palavra-passe.</p><form id="aForm" novalidate>'+fld('Email','email','email','email','required')+'<div class="a-msg" id="aMsg" role="alert"></div><button class="btn btn-gold" type="submit">Enviar link</button></form><div class="a-links"><button type="button" data-m="login">Voltar</button></div>';
+  else if(mode==='recover')h='<h2>Nova palavra-passe</h2><form id="aForm" novalidate>'+fld('Nova palavra-passe (mín. 6)','pw','password','new-password','required minlength="6"')+'<div class="a-msg" id="aMsg" role="alert"></div><button class="btn btn-gold" type="submit">Guardar</button></form>';
+  else{
+    var nm=(prof&&prof.full_name)||'';
+    h='<h2>Olá'+(nm?', '+esc(nm.split(' ')[0]):'')+'</h2><div class="tracker mini-card"><div class="stamps" id="aStamps"></div><div class="status" id="aStatus"></div></div>'
+     +'<h3 class="a-h">As minhas encomendas</h3>'+(orders.length?'<ul class="ords">'+orders.map(function(o){var q=(o.items||[]).reduce(function(a,i){return a+(i.qty||0)},0);return '<li><div><b>'+esc(o.code)+'</b><small>'+new Date(o.created_at).toLocaleDateString('pt-PT')+' · '+q+' peça'+(q>1?'s':'')+'</small></div><div class="ordr"><span class="st '+esc(o.status)+'">'+(STATUS[o.status]||esc(o.status))+'</span>'+(o.total!=null?'<small>'+kz(o.total)+'</small>':'')+'</div></li>'}).join('')+'</ul>':'<p class="a-sub">Ainda não tens encomendas.</p>')
+     +'<h3 class="a-h">Os meus dados</h3><form id="aForm" novalidate>'+fld('Nome','name','text','name','')+fld('Telemóvel / WhatsApp','phone','tel','tel','')+'<div class="a-msg" id="aMsg" role="alert"></div><button class="btn btn-line" type="submit">Guardar dados</button></form>'
+     +'<div class="a-links">'+(prof&&prof.is_admin?'<a href="admin.html">Painel de administração</a>':'')+'<button type="button" id="aOut">Sair</button></div>';
+  }
+  b.innerHTML=h;
+  var f=$('#aForm',b);
+  if(mode==='account'){f.elements.name.value=nm;f.elements.phone.value=(prof&&prof.phone)||'';buildStamps($('#aStamps'));paintStamps($('#aStamps'),loy?loy.stamps:0);$('#aStatus').textContent=loyText();$('#aOut').onclick=async function(){await sb.auth.signOut();setUser(null);closeAuth();toast('Sessão terminada')}}
+  [].forEach.call(b.querySelectorAll('[data-m]'),function(x){x.onclick=function(){renderAuth(x.getAttribute('data-m'))}});
+  if(msg)say(msg,true);
+  if(f)f.onsubmit=function(e){e.preventDefault();submitAuth(mode,f)};
+}
+function say(t,ok){var m=$('#aMsg');if(m){m.textContent=t;m.className='a-msg on'+(ok?' ok':'')}}
+async function submitAuth(mode,f){
+  var g=function(n){return f.elements[n]?f.elements[n].value.trim():''},btn=$('button[type=submit]',f);
+  btn.disabled=true;
+  try{
+    if(mode==='login'){
+      var r=await sb.auth.signInWithPassword({email:g('email'),password:f.elements.pw.value});if(r.error)throw r.error;
+      await setUser(r.data.user);toast('Bem-vinda(o)!');renderAuth('account');
+    }else if(mode==='signup'){
+      if(!g('name')){say('Escreve o teu nome.');return}
+      var r2=await sb.auth.signUp({email:g('email'),password:f.elements.pw.value,options:{data:{full_name:g('name'),phone:g('phone')}}});if(r2.error)throw r2.error;
+      if(r2.data.session){await setUser(r2.data.user);toast('Conta criada!');renderAuth('account')}
+      else say('Enviámos um email para confirmares a conta. Depois é só entrar.',true);
+    }else if(mode==='forgot'){
+      var r3=await sb.auth.resetPasswordForEmail(g('email'),{redirectTo:location.origin+location.pathname});if(r3.error)throw r3.error;
+      say('Se este email tem conta, enviámos o link.',true);
+    }else if(mode==='recover'){
+      var r4=await sb.auth.updateUser({password:f.elements.pw.value});if(r4.error)throw r4.error;
+      toast('Palavra-passe atualizada');history.replaceState(null,'',location.pathname);renderAuth('account');
+    }else{
+      var r5=await sb.from('profiles').update({full_name:g('name'),phone:g('phone')}).eq('id',user.id);if(r5.error)throw r5.error;
+      if(prof){prof.full_name=g('name');prof.phone=g('phone')}paintAcc();say('Dados guardados.',true);
+    }
+  }catch(e){say(errPt(e))}
+  finally{btn.disabled=false}
+}
+
+/* dados online */
+async function loadData(){
+  if(!sb){hashOpen();return}
+  try{
+    var a=await Promise.all([sb.from('products').select('*').eq('active',true).order('position',{ascending:true}).order('created_at',{ascending:true}),sb.from('settings').select('key,value')]);
+    if(a[0].error)throw a[0].error;
+    setProducts((a[0].data||[]).map(norm));
+    (a[1].data||[]).forEach(function(s){
+      if(s.key==='announcement'){var an=$('#ann');an.textContent=s.value||'';an.hidden=!s.value}
+      if(s.key==='whatsapp'&&/^\d{8,15}$/.test(s.value||'')){WA=s.value;[].forEach.call(document.querySelectorAll('a[href^="https://wa.me/"]'),function(x){x.href=x.href.replace(/wa\.me\/\d+/,'wa.me/'+WA)})}
+    });
+    sane();renderChips();renderGrid();renderCart();
+  }catch(e){}
+  hashOpen();
+}
+
+/* cartão de fidelidade (online, ligado à conta) */
+var heart='M50 88C20 62 6 46 6 30 6 16 17 8 29 8c9 0 17 5 21 13 4-8 12-13 21-13 12 0 23 8 23 22 0 16-14 32-44 58Z';
+var crown='M8 82 L4 28 L30 52 L50 14 L70 52 L96 28 L92 82 Z';
+function buildStamps(box){
+  box.innerHTML='';
   for(var k=1;k<=10;k++){
     var prize=k===5||k===10,d=el('div','stamp'+(prize?' prize':''));
     var shape=k===10?'<path class="shape" d="'+crown+'"/>':'<path class="shape" d="'+heart+'"/>';
@@ -761,17 +963,27 @@ renderCart();
     d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true">'+shape+lab+'</svg>';
     d.setAttribute('aria-label','Compra '+k);box.appendChild(d);
   }
-  var st=$('#status');
-  function paint(){
-    [].forEach.call(box.children,function(d,k){d.classList.toggle('on',k<n)});
-    st.textContent=n===0?'O teu cartão está vazio. A primeira compra é o começo.':n<5?'Faltam '+(5-n)+' compra'+(5-n>1?'s':'')+' para os 10% de desconto.':n<10?(n===5?'Já tens 10% de desconto. ':'')+'Faltam '+(10-n)+' compra'+(10-n>1?'s':'')+' para os 50%.':'Cartão completo: 50% de desconto. Rainha das vantagens.';
-    $('#stampAdd').disabled=n>=10;$('#stampAdd').style.opacity=n>=10?.4:1;
-  }
-  function persist(){try{localStorage.setItem(KEY,String(n))}catch(e){}}
-  $('#stampAdd').onclick=function(){if(n<10){n++;persist();paint();if(n===5||n===10)toast(n===5?'10% de desconto desbloqueado':'50% de desconto desbloqueado')}};
-  $('#stampReset').onclick=function(){n=0;persist();paint()};
-  paint();
-})();
+}
+function paintStamps(box,s){[].forEach.call(box.children,function(d,k){d.classList.toggle('on',k<s)})}
+function loyText(){
+  if(!user)return 'Cria uma conta para veres aqui o teu cartão.';
+  var s=loy?loy.stamps:0,np=loy?loy.next_percent:0,done=loy?loy.cards_completed:0;
+  if(np>0)return 'A tua próxima compra tem '+np+'% de desconto!';
+  if(s===0&&!done)return 'O teu cartão está vazio. A primeira compra é o começo.';
+  var t=s<5?5:10,f=t-s;
+  return 'Faltam '+f+' compra'+(f>1?'s':'')+' para os '+(t===5?'10':'50')+'%.'+(done?' Cartões completos: '+done+'.':'');
+}
+function paintLoyalty(){
+  var box=$('#stamps');if(!box.children.length)buildStamps(box);
+  paintStamps(box,user&&loy?loy.stamps:0);
+  $('#status').textContent=loyText();
+  var act=$('#trkAct');act.innerHTML='';
+  if(user){var b=el('button','mini','Ver a minha conta');b.onclick=function(){openAuth('account')};act.appendChild(b)}
+  else{var a=el('button','mini','Entrar');a.onclick=function(){openAuth('login')};var c=el('button','mini','Criar conta');c.onclick=function(){openAuth('signup')};act.appendChild(a);act.appendChild(c)}
+}
+renderCart();paintLoyalty();
+initAuth();loadData();
+
 
 /* 3D tilt no cartão */
 (function(){

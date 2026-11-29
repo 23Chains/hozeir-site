@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HØZEIR · Administração</title>
+<link rel="icon" href="img/logo.webp">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0a0908;--bg2:#12100d;--bg3:#1a1713;--line:#2b251c;--gold:#caa455;--gold-hi:#ecd08f;--gold-lo:#8b6b2c;--ivory:#efe7d6;--muted:#a69c88;--wine:#8c2233;--ok:#3fa56b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font:15px/1.5 'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;margin:0}
+a{color:var(--gold-hi)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.bar{position:sticky;top:0;z-index:20;background:rgba(10,9,8,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.bar img{width:36px;height:36px;border-radius:50%}
+.bar b{letter-spacing:.3em;font-family:Georgia,serif;font-weight:500}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:99px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--gold-lo);color:var(--gold-hi);transition:all .25s}
+.btn:hover{background:rgba(202,164,85,.14)}
+.btn.gold{background:var(--gold);color:#140f07;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold-hi)}
+.btn.red{border-color:var(--wine);color:#ff9a9a}
+.btn.sm{padding:6px 12px;font-size:.68rem}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.tab{padding:9px 18px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.tab.on{background:var(--gold);color:#140f07;border-color:var(--gold)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.login{max-width:380px;margin:12vh auto;display:grid;gap:14px}
+.fld{display:grid;gap:5px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ivory);width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--gold)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.msg{font-size:.85rem;color:#ff9a9a;min-height:1.2em}.msg.ok{color:var(--gold-hi)}
+.hide{display:none!important}
+.muted{color:var(--muted)}.small{font-size:.8rem}
+/* orders */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);font-size:.74rem;color:var(--muted)}.chip.on{border-color:var(--gold);color:var(--gold-hi)}
+.ord{display:grid;gap:10px;margin-bottom:12px}
+.ord-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ord-h b{font-size:1.05rem}
+.st{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid var(--gold-lo);color:var(--gold-hi)}
+.st.entregue{background:var(--ok);border-color:var(--ok);color:#06180d}.st.cancelada{border-color:var(--wine);color:#ff9a9a}.st.confirmada{background:var(--gold);color:#140f07}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;font-size:.88rem}
+.ln img{width:48px;height:64px;object-fit:cover;object-position:center 20%;border-radius:4px;background:var(--bg3)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+/* products */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input[type=search]{flex:1;min-width:160px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:10px 16px}
+.plist{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:left;width:100%}
+.pr:hover{border-color:var(--gold-lo)}
+.pr img{width:52px;height:68px;object-fit:cover;object-position:center 20%;border-radius:4px;background:var(--bg3)}
+.pr small{color:var(--muted);display:block;font-size:.74rem}
+.tag{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
+.tag.p{border-color:var(--wine);color:#ff9a9a}.tag.n{border-color:var(--gold);color:var(--gold-hi)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:none;overflow:auto;padding:16px}
+.modal.on{display:block}
+.mbox{max-width:640px;margin:0 auto;background:var(--bg2);border:1px solid var(--gold-lo);border-radius:14px;padding:22px;display:grid;gap:14px}
+.imgs{display:flex;gap:10px;flex-wrap:wrap}
+.im{width:92px;position:relative}
+.im img{width:92px;height:122px;object-fit:cover;object-position:center 20%;border-radius:6px;border:1px solid var(--line);display:block}
+.im div{display:flex;justify-content:space-between;margin-top:4px}
+.im button{width:28px;height:24px;border:1px solid var(--line);border-radius:6px;font-size:.8rem}
+.up{width:92px;height:122px;border:1px dashed var(--gold-lo);border-radius:6px;display:grid;place-items:center;color:var(--gold-hi);font-size:1.6rem;cursor:pointer;text-align:center}
+.chk{display:flex;gap:16px;flex-wrap:wrap}.chk label{display:flex;gap:8px;align-items:center;cursor:pointer}.chk input{accent-color:var(--gold);width:18px;height:18px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.tw{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#140f07;padding:10px 22px;border-radius:99px;font-size:.8rem;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<section id="vLogin" class="login wrap hide">
+  <div style="text-align:center"><img src="img/logo.webp" width="64" height="64" alt="" style="border-radius:50%"><h1 style="margin-top:8px">Administração</h1><p class="muted small">Só para a equipa HØZEIR</p></div>
+  <form id="fLogin" class="card" style="display:grid;gap:14px" novalidate>
+    <label class="fld">Email<input name="email" type="email" autocomplete="email" required></label>
+    <label class="fld">Palavra-passe<input name="pw" type="password" autocomplete="current-password" required></label>
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn gold" type="submit">Entrar</button>
+  </form>
+  <a href="./" class="small" style="text-align:center">← Voltar à loja</a>
+</section>
+
+<div id="vApp" class="hide">
+  <div class="bar"><div class="wrap"><img src="img/logo.webp" alt=""><b>HØZEIR</b><span class="muted small">Admin</span><span class="sp"></span><a class="btn sm" href="./" target="_blank">Ver loja</a><button class="btn sm" id="out">Sair</button></div></div>
+  <main class="wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="orders">Encomendas</button>
+      <button class="tab" data-t="products">Peças</button>
+      <button class="tab" data-t="customers">Clientes</button>
+      <button class="tab" data-t="settings">Definições</button>
+    </div>
+
+    <section id="t-orders"><div class="filters" id="ordFilters"></div><div id="ordList"></div></section>
+
+    <section id="t-products" class="hide">
+      <div class="tools"><input type="search" id="pq" placeholder="Procurar peça…"><button class="btn gold" id="newP">+ Nova peça</button><button class="btn" id="bulkBtn">Promoção em massa</button></div>
+      <div class="plist" id="pList"></div>
+    </section>
+
+    <section id="t-customers" class="hide"><div class="card tw"><table><thead><tr><th>Cliente</th><th>Contacto</th><th>Compras</th><th>Bónus</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div><p class="muted small">Compras = encomendas entregues + bónus manual (ex.: compras feitas na loja antes da conta).</p></section>
+
+    <section id="t-settings" class="hide"><form id="fSet" class="card" style="display:grid;gap:14px;max-width:520px" novalidate>
+      <label class="fld">Aviso no topo da loja (vazio = sem aviso)<input name="announcement" maxlength="140" placeholder="Ex.: Black Friday: -20% em tudo"></label>
+      <label class="fld">WhatsApp (só números, com 244)<input name="whatsapp" inputmode="numeric" placeholder="244936958383"></label>
+      <label class="fld">Instagram (sem @)<input name="instagram"></label>
+      <div class="msg" id="setMsg"></div><button class="btn gold" type="submit">Guardar</button></form></section>
+  </main>
+</div>
+
+<div class="modal" id="mP"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="mpTitle">Peça</h2><button class="btn sm" id="mpClose">Fechar</button></div>
+  <form id="fP" style="display:grid;gap:14px" novalidate>
+    <div class="row"><label class="fld">Referência<input name="ref" readonly></label><label class="fld">Categoria<input name="category" list="catList" required></label></div>
+    <datalist id="catList"></datalist>
+    <label class="fld">Nome<input name="name" required maxlength="120"></label>
+    <label class="fld">Descrição (opcional)<textarea name="description" rows="3" maxlength="600"></textarea></label>
+    <div class="row"><label class="fld">Preço (Kz)<input name="price" inputmode="numeric" placeholder="vazio = preço no WhatsApp"></label><label class="fld">Tamanhos (separados por vírgula)<input name="sizes" placeholder="S, M, L"></label></div>
+    <div class="row"><label class="fld">Promoção (%)<input name="promo_percent" inputmode="numeric" placeholder="0"></label><label class="fld">Promoção até<input name="promo_ends" type="date"></label></div>
+    <div class="chk"><label><input type="checkbox" name="is_new"> Novo</label><label><input type="checkbox" name="sold_out"> Esgotado</label><label><input type="checkbox" name="active" checked> Visível na loja</label></div>
+    <div><div class="fld" style="margin-bottom:8px">Fotos (a primeira é a principal)</div><div class="imgs" id="imgs"></div><input type="file" id="file" accept="image/*" multiple class="hide"></div>
+    <div class="msg" id="pMsg"></div>
+    <div class="acts"><button class="btn gold" type="submit" id="pSave">Guardar</button><button class="btn red" type="button" id="pDel">Apagar</button></div>
+  </form></div></div>
+
+<div class="modal" id="mB"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Promoção em massa</h2><button class="btn sm" id="mbClose">Fechar</button></div>
+  <form id="fB" style="display:grid;gap:14px" novalidate>
+    <label class="fld">Categoria<select name="cat"></select></label>
+    <div class="row"><label class="fld">Desconto (%) — 0 remove a promoção<input name="pct" inputmode="numeric" required></label><label class="fld">Até (opcional)<input name="ends" type="date"></label></div>
+    <p class="muted small">Só funciona em peças com preço definido.</p>
+    <div class="msg" id="bMsg"></div><button class="btn gold" type="submit">Aplicar</button>
+  </form></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var sb=window.supabase.createClient('https://mrgufwntnhctaqlnjzqp.supabase.co','sb_publishable_4KQtNK26fy3_Dr1VAJiT1Q_PgujLaI9');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function kz(n){return new Intl.NumberFormat('pt-AO').format(n)+' Kz'}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+function say(id,t,ok){var m=$(id);m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
+function errPt(e){var m=String((e&&e.message)||e||'');if(/Invalid login/i.test(m))return 'Email ou palavra-passe incorretos.';if(/row-level|permission|policy/i.test(m))return 'Sem permissão.';if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Espera um pouco.';return 'Erro: '+m}
+var STATUS={pendente:'Pendente',confirmada:'Confirmada',entregue:'Entregue',cancelada:'Cancelada'};
+var products=[],byRef={},orders=[],ordFilter='pendente',me=null;
+
+/* ---- sessão ---- */
+function show(v){$('#vLogin').classList.toggle('hide',v!=='login');$('#vApp').classList.toggle('hide',v!=='app')}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){show('login');return}
+  var p=await sb.from('profiles').select('is_admin,full_name').eq('id',s.data.session.user.id).maybeSingle();
+  if(!p.data||!p.data.is_admin){await sb.auth.signOut();show('login');say('#loginMsg','Esta conta não tem acesso de administrador.');return}
+  me=p.data;show('app');await Promise.all([loadProducts(),loadOrders()]);
+}
+$('#fLogin').onsubmit=async function(e){
+  e.preventDefault();var f=e.target;say('#loginMsg','');
+  var r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  if(r.error){say('#loginMsg',errPt(r.error));return}
+  boot();
+};
+$('#out').onclick=async function(){await sb.auth.signOut();location.reload()};
+$$('#tabs .tab').forEach(function(b){b.onclick=function(){
+  $$('#tabs .tab').forEach(function(x){x.classList.toggle('on',x===b)});
+  ['orders','products','customers','settings'].forEach(function(t){$('#t-'+t).classList.toggle('hide',t!==b.dataset.t)});
+  if(b.dataset.t==='customers')loadCustomers();if(b.dataset.t==='settings')loadSettings();if(b.dataset.t==='orders')loadOrders();
+}});
+
+/* ---- encomendas ---- */
+async function loadOrders(){
+  var r=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
+  if(r.error){toast(errPt(r.error));return}
+  orders=r.data||[];renderOrders();
+}
+function renderOrders(){
+  var f=$('#ordFilters');f.innerHTML='';
+  ['pendente','confirmada','entregue','cancelada','todas'].forEach(function(s){
+    var n=s==='todas'?orders.length:orders.filter(function(o){return o.status===s}).length;
+    var b=document.createElement('button');b.className='chip'+(ordFilter===s?' on':'');b.textContent=(s==='todas'?'Todas':STATUS[s])+' ('+n+')';b.onclick=function(){ordFilter=s;renderOrders()};f.appendChild(b)});
+  var box=$('#ordList');box.innerHTML='';
+  var list=orders.filter(function(o){return ordFilter==='todas'||o.status===ordFilter});
+  if(!list.length){box.innerHTML='<p class="muted">Sem encomendas aqui.</p>';return}
+  list.forEach(function(o){
+    var d=document.createElement('div');d.className='card ord';
+    var ph=(o.customer_phone||'').replace(/\D/g,'');if(ph&&ph.length<=9)ph='244'+ph;
+    var lines=(o.items||[]).map(function(i){var p=byRef[i.ref],im=p&&p.images&&p.images[0]||'img/logo.webp';
+      return '<div class="ln"><img src="'+esc(im)+'" alt=""><div>'+esc(i.name)+'<div class="muted small">'+esc(i.ref)+(i.size?' · Tam. '+esc(i.size):'')+' · x'+i.qty+(i.promo_percent?' · promo -'+i.promo_percent+'%':'')+'</div></div><div>'+(i.unit_price!=null?kz(i.unit_price*i.qty):'—')+'</div></div>'}).join('');
+    d.innerHTML='<div class="ord-h"><div><b>'+esc(o.code)+'</b><div class="muted small">'+new Date(o.created_at).toLocaleString('pt-PT')+(o.user_id?' · com conta':' · visitante')+'</div></div><span class="st '+esc(o.status)+'">'+(STATUS[o.status]||esc(o.status))+'</span></div>'
+     +'<div>'+esc(o.customer_name||'Sem nome')+(ph?' · <a target="_blank" rel="noopener" href="https://wa.me/'+ph+'">'+esc(o.customer_phone)+' (WhatsApp)</a>':'')+'</div>'
+     +'<div class="lines">'+lines+'</div>'
+     +'<div class="small">'+(o.total!=null?(o.loyalty_percent?'Subtotal '+kz(o.subtotal)+' · Loyalty -'+o.loyalty_percent+'% · ':'')+'<b>Total '+kz(o.total)+'</b>':'<span class="muted">Total a confirmar (há peças sem preço)</span>')+'</div>'
+     +'<div class="acts"></div>';
+    var acts=$('.acts',d);
+    [['confirmada','Confirmar'],['entregue','Marcar entregue'],['cancelada','Cancelar'],['pendente','Voltar a pendente']].forEach(function(a){
+      if(a[0]===o.status)return;var b=document.createElement('button');b.className='btn sm'+(a[0]==='cancelada'?' red':a[0]==='entregue'?' gold':'');b.textContent=a[1];
+      b.onclick=async function(){
+        if(a[0]==='cancelada'&&!confirm('Cancelar a encomenda '+o.code+'?'))return;
+        var r=await sb.from('orders').update({status:a[0]}).eq('id',o.id);if(r.error){toast(errPt(r.error));return}
+        o.status=a[0];toast('Atualizado');renderOrders()};acts.appendChild(b)});
+    box.appendChild(d);
+  });
+}
+
+/* ---- peças ---- */
+async function loadProducts(){
+  var r=await sb.from('products').select('*').order('position',{ascending:true}).order('created_at',{ascending:true});
+  if(r.error){toast(errPt(r.error));return}
+  products=r.data||[];byRef={};products.forEach(function(p){byRef[p.ref]=p});
+  $('#catList').innerHTML=cats().map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+  renderProducts();renderOrders();
+}
+function cats(){return products.map(function(p){return p.category}).filter(function(c,i,a){return c&&a.indexOf(c)===i}).sort()}
+function promoOn(p){return p.price!=null&&p.promo_percent&&(!p.promo_ends||p.promo_ends>=new Date().toISOString().slice(0,10))}
+function renderProducts(){
+  var q=$('#pq').value.trim().toLowerCase(),box=$('#pList');box.innerHTML='';
+  products.filter(function(p){return !q||(p.name+' '+p.ref+' '+p.category).toLowerCase().indexOf(q)>-1}).forEach(function(p){
+    var b=document.createElement('button');b.className='pr';
+    b.innerHTML='<img src="'+esc((p.images&&p.images[0])||'img/logo.webp')+'" alt="" loading="lazy"><div><b>'+esc(p.name)+'</b><small>'+esc(p.ref)+' · '+esc(p.category)+'</small><small>'+(p.price!=null?kz(p.price):'sem preço')+(promoOn(p)?'<span class="tag p">-'+p.promo_percent+'%</span>':'')+(p.is_new?'<span class="tag n">Novo</span>':'')+(p.sold_out?'<span class="tag p">Esgotado</span>':'')+(p.active?'':'<span class="tag">Oculta</span>')+'</small></div><span class="muted">Editar ›</span>';
+    b.onclick=function(){openP(p)};box.appendChild(b)});
+  if(!box.children.length)box.innerHTML='<p class="muted">Nenhuma peça.</p>';
+}
+$('#pq').oninput=renderProducts;
+var cur=null,curImgs=[];
+function nextRef(){var m=0;products.forEach(function(p){var n=parseInt(String(p.ref).replace(/\D/g,''),10);if(n>m)m=n});m++;return 'HZ-'+(m<10?'00':m<100?'0':'')+m}
+function openP(p){
+  cur=p||null;var f=$('#fP');f.reset();say('#pMsg','');
+  $('#mpTitle').textContent=p?'Editar peça':'Nova peça';
+  f.ref.value=p?p.ref:nextRef();f.category.value=p?p.category:'';f.name.value=p?p.name:'';f.description.value=p&&p.description||'';
+  f.price.value=p&&p.price!=null?p.price:'';f.sizes.value=p&&p.sizes?p.sizes.join(', '):'';
+  f.promo_percent.value=p&&p.promo_percent||'';f.promo_ends.value=p&&p.promo_ends||'';
+  f.is_new.checked=!!(p&&p.is_new);f.sold_out.checked=!!(p&&p.sold_out);f.active.checked=p?!!p.active:true;
+  curImgs=p?(p.images||[]).slice():[];drawImgs();$('#pDel').classList.toggle('hide',!p);
+  $('#mP').classList.add('on');
+}
+$('#newP').onclick=function(){openP(null)};
+$('#mpClose').onclick=function(){$('#mP').classList.remove('on')};
+function drawImgs(){
+  var box=$('#imgs');box.innerHTML='';
+  curImgs.forEach(function(u,i){
+    var d=document.createElement('div');d.className='im';
+    d.innerHTML='<img src="'+esc(u)+'" alt=""><div><button type="button" title="Mover para a esquerda">‹</button><button type="button" title="Remover" style="color:#ff9a9a">✕</button><button type="button" title="Mover para a direita">›</button></div>';
+    var b=d.querySelectorAll('button');
+    b[0].onclick=function(){if(i>0){var t=curImgs[i-1];curImgs[i-1]=curImgs[i];curImgs[i]=t;drawImgs()}};
+    b[1].onclick=function(){curImgs.splice(i,1);drawImgs()};
+    b[2].onclick=function(){if(i<curImgs.length-1){var t=curImgs[i+1];curImgs[i+1]=curImgs[i];curImgs[i]=t;drawImgs()}};
+    box.appendChild(d)});
+  var up=document.createElement('label');up.className='up';up.innerHTML='+<br><span style="font-size:.66rem;letter-spacing:.1em">FOTO</span>';up.setAttribute('for','file');box.appendChild(up);
+}
+function compress(file){
+  return new Promise(function(res,rej){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){
+      var max=1400,s=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*s),h=Math.round(img.height*s);
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+      c.toBlob(function(b){b?res(b):rej(new Error('Não consegui processar a imagem'))},'image/webp',.82)};
+    img.onerror=function(){rej(new Error('Imagem inválida'))};img.src=u});
+}
+$('#file').onchange=async function(){
+  var files=[].slice.call(this.files);this.value='';if(!files.length)return;
+  say('#pMsg','A enviar '+files.length+' foto(s)…',true);
+  try{
+    for(var k=0;k<files.length;k++){
+      var blob=await compress(files[k]);
+      var path=($('#fP').ref.value||'x')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.webp';
+      var r=await sb.storage.from('produtos').upload(path,blob,{contentType:'image/webp',upsert:false});
+      if(r.error)throw r.error;
+      curImgs.push(sb.storage.from('produtos').getPublicUrl(path).data.publicUrl);drawImgs();
+    }
+    say('#pMsg','Fotos enviadas. Carrega em Guardar para confirmar.',true);
+  }catch(e){say('#pMsg',errPt(e))}
+};
+$('#fP').onsubmit=async function(e){
+  e.preventDefault();var f=e.target;
+  var name=f.name.value.trim(),cat=f.category.value.trim();
+  if(!name||!cat){say('#pMsg','Preenche o nome e a categoria.');return}
+  var price=f.price.value.trim()===''?null:Number(f.price.value.replace(/\s/g,''));
+  if(price!=null&&(isNaN(price)||price<0)){say('#pMsg','Preço inválido.');return}
+  var pr=f.promo_percent.value.trim()===''?null:parseInt(f.promo_percent.value,10);
+  if(pr===0)pr=null;if(pr!=null&&(isNaN(pr)||pr<1||pr>90)){say('#pMsg','Promoção entre 1 e 90%.');return}
+  var row={ref:f.ref.value,name:name,category:cat,description:f.description.value.trim(),price:price,
+    sizes:f.sizes.value.split(',').map(function(s){return s.trim()}).filter(Boolean),images:curImgs,
+    promo_percent:pr,promo_ends:pr&&f.promo_ends.value?f.promo_ends.value:null,
+    is_new:f.is_new.checked,sold_out:f.sold_out.checked,active:f.active.checked};
+  $('#pSave').disabled=true;
+  var r;
+  if(cur)r=await sb.from('products').update(row).eq('id',cur.id);
+  else{var minPos=products.reduce(function(a,p){return Math.min(a,p.position||0)},0);row.position=minPos-1;r=await sb.from('products').insert(row)}
+  $('#pSave').disabled=false;
+  if(r.error){say('#pMsg',errPt(r.error));return}
+  $('#mP').classList.remove('on');toast('Peça guardada');loadProducts();
+};
+$('#pDel').onclick=async function(){
+  if(!cur||!confirm('Apagar "'+cur.name+'" para sempre? Se só queres escondê-la, desmarca "Visível na loja".'))return;
+  var r=await sb.from('products').delete().eq('id',cur.id);if(r.error){say('#pMsg',errPt(r.error));return}
+  $('#mP').classList.remove('on');toast('Peça apagada');loadProducts();
+};
+$('#bulkBtn').onclick=function(){
+  var s=$('#fB').cat;s.innerHTML='<option value="*">Todas as categorias</option>'+cats().map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  say('#bMsg','');$('#mB').classList.add('on')};
+$('#mbClose').onclick=function(){$('#mB').classList.remove('on')};
+$('#fB').onsubmit=async function(e){
+  e.preventDefault();var f=e.target,pct=parseInt(f.pct.value,10);
+  if(isNaN(pct)||pct<0||pct>90){say('#bMsg','Desconto entre 0 e 90.');return}
+  var label=f.cat.value==='*'?'TODAS as peças':'as peças de '+f.cat.value;
+  if(!confirm((pct?'Aplicar -'+pct+'% a ':'Remover a promoção de ')+label+'?'))return;
+  var q=sb.from('products').update({promo_percent:pct||null,promo_ends:pct&&f.ends.value?f.ends.value:null});
+  q=f.cat.value==='*'?q.not('id','is',null):q.eq('category',f.cat.value);
+  var r=await q;if(r.error){say('#bMsg',errPt(r.error));return}
+  $('#mB').classList.remove('on');toast('Promoção atualizada');loadProducts();
+};
+
+/* ---- clientes ---- */
+async function loadCustomers(){
+  var r=await sb.rpc('admin_customers');if(r.error){toast(errPt(r.error));return}
+  var b=$('#cBody');b.innerHTML='';
+  (r.data||[]).forEach(function(c){
+    var tr=document.createElement('tr'),ph=(c.phone||'').replace(/\D/g,'');if(ph&&ph.length<=9)ph='244'+ph;
+    tr.innerHTML='<td><b>'+esc(c.full_name||'—')+'</b><div class="muted small">'+esc(c.email||'')+'</div></td><td>'+(ph?'<a target="_blank" rel="noopener" href="https://wa.me/'+ph+'">'+esc(c.phone)+'</a>':'—')+'</td><td>'+c.purchases+' <span class="muted small">('+c.delivered_orders+' entregues)</span></td><td><input type="number" min="0" max="500" value="'+c.bonus_purchases+'" style="width:64px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px"></td><td><button class="btn sm">Guardar</button></td>';
+    $('button',tr).onclick=async function(){var n=parseInt($('input',tr).value,10)||0;var x=await sb.rpc('admin_set_bonus',{uid:c.id,n:n});if(x.error){toast(errPt(x.error));return}toast('Guardado');loadCustomers()};
+    b.appendChild(tr)});
+  if(!b.children.length)b.innerHTML='<tr><td colspan="5" class="muted">Ainda não há clientes com conta.</td></tr>';
+}
+
+/* ---- definições ---- */
+async function loadSettings(){
+  var r=await sb.from('settings').select('key,value');if(r.error)return;
+  var f=$('#fSet');(r.data||[]).forEach(function(s){if(f.elements[s.key])f.elements[s.key].value=s.value||''});
+}
+$('#fSet').onsubmit=async function(e){
+  e.preventDefault();var f=e.target,wa=f.whatsapp.value.replace(/\D/g,'');
+  if(wa&&(wa.length<9||wa.length>15)){say('#setMsg','Número de WhatsApp inválido.');return}
+  var rows=[{key:'announcement',value:f.announcement.value.trim()},{key:'whatsapp',value:wa||'244936958383'},{key:'instagram',value:f.instagram.value.replace('@','').trim()}];
+  var r=await sb.from('settings').upsert(rows,{onConflict:'key'});
+  if(r.error){say('#setMsg',errPt(r.error));return}say('#setMsg','Guardado. Já está na loja.',true);
+};
+boot();
+})();
+</script>
+</body>
+</html>

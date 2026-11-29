@@ -750,7 +750,7 @@ function lineList(r){
 }
 function buildMsg(r,name,phone){
   var L=['Olá HØZEIR! Quero fazer uma encomenda'+(r?' ('+r.code+')':'')+':',''],pieces=0;
-  lineList(r).forEach(function(l,k){pieces+=l.qty;L.push((k+1)+'. '+l.name+' (Ref. '+l.ref+')'+(l.size?' · Tam. '+l.size:'')+' x'+l.qty+(l.unit!=null?' - '+kz(l.unit*l.qty)+(l.promo?' (promo -'+l.promo+'%)':''):''))});
+  lineList(r).forEach(function(l,k){pieces+=l.qty;L.push((k+1)+'. '+l.name+' (Ref. '+l.ref+')'+(l.size?' · Tam. '+l.size:'')+' x'+l.qty+(l.unit!=null?' - '+kz(l.unit*l.qty)+(l.promo?' (promo -'+l.promo+'%)':''):'')+'\n   Ver peça: '+location.origin+'/#'+l.ref)});
   L.push('');L.push('Total: '+pieces+' peça'+(pieces>1?'s':''));
   var c=r?{all:r.total!=null,sub:r.subtotal,pct:r.loyalty_percent,total:r.total}:calc();
   if(c.all){if(c.pct>0){L.push('Subtotal: '+kz(c.sub));L.push('Desconto Loyalty Card: -'+c.pct+'%')}L.push('Valor a pagar: '+kz(c.total))}

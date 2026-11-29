@@ -678,7 +678,8 @@ var BIJU=[{"ref": "HZ-076", "cat": "Pulseiras", "name": "Pulseira Flor", "desc":
 {"ref": "HZ-101", "cat": "Broches", "name": "Broche Oval Dourado", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/49.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false},
 {"ref": "HZ-102", "cat": "Broches", "name": "Broche Mão OK", "desc": "", "price": null, "sizes": [], "imgs": ["img/j/50.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false}];
 BIJU.forEach(function(p){p.section='biju'});
-setProducts(FALLBACK.concat(BIJU));
+var NOVAS=[{"ref": "HZ-103", "cat": "Conjuntos", "name": "Conjunto Riscas Azuis", "desc": "", "price": null, "sizes": [], "imgs": ["img/p/82.webp", "img/p/78.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false, "section": "roupa"}, {"ref": "HZ-104", "cat": "Fatos", "name": "Fato Calça e Blazer Cinza", "desc": "", "price": null, "sizes": [], "imgs": ["img/p/n1.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false, "section": "roupa"}, {"ref": "HZ-105", "cat": "Macacões", "name": "Macacão Preto com Botões", "desc": "", "price": null, "sizes": [], "imgs": ["img/p/n2.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false, "section": "roupa"}, {"ref": "HZ-106", "cat": "Blusas & Tops", "name": "Camisa Azul Marinho", "desc": "", "price": null, "sizes": [], "imgs": ["img/p/n3.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false, "section": "roupa"}, {"ref": "HZ-107", "cat": "Vestidos", "name": "Vestido Longo Preto", "desc": "", "price": null, "sizes": [], "imgs": ["img/p/n4.webp"], "promo": 0, "promoEnds": null, "isNew": false, "sold": false, "section": "roupa"}];
+setProducts(FALLBACK.concat(NOVAS,BIJU));
 
 function $(s,r){return (r||document).querySelector(s)}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}

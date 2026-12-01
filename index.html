@@ -1,5 +1,28 @@
 <!doctype html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}.ann{background:var(--gold);color:#140f07;text-align:center;padding:9px 16px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+<html lang="pt"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HØZEIR | Moda e Bijuteria em Luanda</title>
+<meta name="description" content="HØZEIR, Fashion &amp; Bijouterie Maison em Luanda. Vestidos, fatos, conjuntos, kaftans e bijuteria em aço inoxidável banhado a ouro. Escolhe as peças e encomenda pelo WhatsApp.">
+<meta name="theme-color" content="#0a0908">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://hozeir-site.vercel.app/">
+<link rel="icon" href="img/logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="img/logo.webp">
+<meta property="og:site_name" content="HØZEIR">
+<meta property="og:locale" content="pt_AO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hozeir-site.vercel.app/">
+<meta property="og:title" content="HØZEIR | Fashion &amp; Bijouterie Maison">
+<meta property="og:description" content="Luxo não se anuncia. Reconhece-se. Moda e bijuteria em Luanda, com encomenda pelo WhatsApp.">
+<meta property="og:image" content="https://hozeir-site.vercel.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HØZEIR | Fashion &amp; Bijouterie Maison">
+<meta name="twitter:description" content="Luxo não se anuncia. Reconhece-se. Moda e bijuteria em Luanda.">
+<meta name="twitter:image" content="https://hozeir-site.vercel.app/img/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ClothingStore","@id":"https://hozeir-site.vercel.app/#loja","name":"HØZEIR","alternateName":"HØZEIR Fashion & Bijouterie Maison","slogan":"Luxo não se anuncia. Reconhece-se.","description":"Moda e bijuteria em Luanda. Vestidos, fatos, conjuntos, kaftans e bijuteria em aço inoxidável banhado a ouro.","url":"https://hozeir-site.vercel.app/","logo":"https://hozeir-site.vercel.app/img/logo.webp","image":"https://hozeir-site.vercel.app/img/og.jpg","telephone":"+244936958383","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"Luanda","addressCountry":"AO"},"areaServed":"Luanda, Angola","sameAs":["https://www.instagram.com/Hozeir_is"]},{"@type":"WebSite","@id":"https://hozeir-site.vercel.app/#site","url":"https://hozeir-site.vercel.app/","name":"HØZEIR","inLanguage":"pt","publisher":{"@id":"https://hozeir-site.vercel.app/#loja"}}]}</script>
+<style>body{margin:0}.ann{background:var(--gold);color:#140f07;text-align:center;padding:9px 16px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
 .ann[hidden]{display:none}
 .acc-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);transition:all .3s;margin-left:auto}
 .acc-btn:hover{border-color:var(--gold);color:var(--gold-hi)}
@@ -36,13 +59,6 @@ nav.main{margin-left:0}
 .st.entregue{background:var(--gold);color:#140f07}.st.cancelada{border-color:var(--wine);color:#ff9a9a}
 </style>
 </head><body>
-<title>HØZEIR</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="HØZEIR, Fashion &amp; Bijouterie Maison. Vestidos, fatos, conjuntos e kaftans em Luanda. Escolhe as peças e encomenda pelo WhatsApp.">
-<meta name="theme-color" content="#0a0908">
-<meta property="og:title" content="HØZEIR | Fashion &amp; Bijouterie Maison">
-<meta property="og:description" content="Luxo não se anuncia. Reconhece-se. Escolhe as peças e encomenda pelo WhatsApp.">
-<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
@@ -983,6 +999,22 @@ async function submitAuth(mode,f){
   finally{btn.disabled=false}
 }
 
+
+/* SEO: dados estruturados dos produtos (Google lê depois de o catálogo carregar) */
+function seoProducts(){
+  try{
+    var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+    var items=P.filter(function(p){return p.price!=null}).map(function(p,i){
+      var im=(p.imgs&&p.imgs[0])||'img/logo.webp';
+      return{"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"sku":p.ref,"category":p.cat,"description":p.desc||p.name,"image":/^https?:/.test(im)?im:base+im,"brand":{"@type":"Brand","name":"HØZEIR"},"offers":{"@type":"Offer","priceCurrency":"AOA","price":String(unit(p)),"availability":p.sold?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":base}}};
+    });
+    if(!items.length)return;
+    var old=document.getElementById('ld-products');if(old)old.remove();
+    var sc=document.createElement('script');sc.type='application/ld+json';sc.id='ld-products';
+    sc.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Catálogo HØZEIR","itemListElement":items});
+    document.head.appendChild(sc);
+  }catch(e){}
+}
 /* dados online */
 async function loadData(){
   if(!sb){hashOpen();return}
@@ -994,7 +1026,7 @@ async function loadData(){
       if(s.key==='announcement'){var an=$('#ann');an.textContent=s.value||'';an.hidden=!s.value}
       if(s.key==='whatsapp'&&/^\d{8,15}$/.test(s.value||'')){WA=s.value;[].forEach.call(document.querySelectorAll('a[href^="https://wa.me/"]'),function(x){x.href=x.href.replace(/wa\.me\/\d+/,'wa.me/'+WA)})}
     });
-    sane();renderChips();renderGrid();renderCart();
+    sane();renderChips();renderGrid();renderCart();seoProducts();
   }catch(e){}
   hashOpen();
 }

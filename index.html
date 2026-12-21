@@ -698,7 +698,7 @@ function setProducts(list){
   cats=['Tudo'].concat(P.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}),['Favoritos']);
   if(typeof curCat!=='undefined'&&cats.indexOf(curCat)<0)curCat='Tudo';
 }
-function norm(r){return{ref:r.ref,cat:r.category||'Outros',name:r.name,desc:r.description||'',price:r.price!=null?Number(r.price):null,sizes:r.sizes||[],imgs:(r.images&&r.images.length)?r.images:['img/logo.webp'],promo:r.promo_percent||0,promoEnds:r.promo_ends||null,isNew:!!r.is_new,sold:!!r.sold_out,section:r.section||'roupa'}}
+function norm(r){return{ref:r.ref,cat:r.category||'Outros',name:r.name,brand:r.brand||'',desc:r.description||'',price:r.price!=null?Number(r.price):null,sizes:r.sizes||[],imgs:(r.images&&r.images.length)?r.images:['img/logo.webp'],promo:r.promo_percent||0,promoEnds:r.promo_ends||null,isNew:!!r.is_new,sold:!!r.sold_out,section:r.section||'roupa'}}
 function today(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function promoOn(p){return p.price!=null&&p.promo>0&&(!p.promoEnds||p.promoEnds>=today())}
 function unit(p){return p.price==null?null:promoOn(p)?Math.round(p.price*(100-p.promo)/100):p.price}
@@ -786,7 +786,7 @@ function makeCard(p,k){
   var on=fav.indexOf(p.ref)>-1;
   c.innerHTML='<div class="tw"><button class="thumb" aria-label="Ver '+esc(p.name)+'">'+imgs+'<span class="quick">Ver detalhes</span></button>'+bd
     +'<button class="fav'+(on?' on':'')+'" aria-label="Guardar nos favoritos" data-tip="Guardar nos favoritos" aria-pressed="'+on+'">'+heartSvg+'</button></div>'
-    +'<div class="meta"><div><div class="ref">'+p.ref+'</div><h3>'+esc(p.name)+'</h3></div>'+priceHTML(p)+'</div>'
+    +'<div class="meta"><div><div class="ref">'+p.ref+(p.brand?' · '+esc(p.brand):'')+'</div><h3>'+esc(p.name)+'</h3></div>'+priceHTML(p)+'</div>'
     +'<button class="add" data-ref="'+p.ref+'"'+(sold?' disabled':'')+'>'+lbl+'</button>';
   $('.thumb',c).onclick=function(){openModal(p)};
   var f=$('.fav',c);
@@ -816,7 +816,7 @@ function renderGrid(){
   var q=curQ.trim().toLowerCase();
   curList=P.filter(function(p){
     var okc=curCat==='Tudo'||(curCat==='Favoritos'?fav.indexOf(p.ref)>-1:p.cat===curCat);
-    return okc&&inSec(p)&&(!q||(p.name+' '+p.cat+' '+p.ref).toLowerCase().indexOf(q)>-1)});
+    return okc&&inSec(p)&&(!q||(p.name+' '+p.cat+' '+p.ref+' '+(p.brand||'')).toLowerCase().indexOf(q)>-1)});
   shown=q?curList.length:PAGE;drawn=0;
   if(!curList.length){g.appendChild(el('div','empty',curCat==='Favoritos'&&!q?'Ainda não tens favoritos. Toca no coração das peças de que gostas.':'Nenhuma peça encontrada.'));return}
   drawMore();
@@ -912,7 +912,7 @@ $('#openCart').onclick=openCart;$('#closeCart').onclick=closeCart;$('#ctaCart').
 var curP=null,selSize='';
 function openModal(p){
   closeAuth();curP=p;selSize='';
-  $('#mCat').textContent=p.cat;$('#mTitle').textContent=p.name;$('#mRef').textContent='Ref. '+p.ref;
+  $('#mCat').textContent=p.cat+(p.brand?' · '+p.brand:'');$('#mTitle').textContent=p.name;$('#mRef').textContent='Ref. '+p.ref;
   $('#mPrice').className='price'+(p.price==null?' ask':'');$('#mPrice').style.fontSize=p.price==null?'1.3rem':'1.5rem';$('#mPrice').innerHTML=priceHTML(p);
   var d=$('#mDesc');d.textContent=p.desc||'';d.hidden=!p.desc;
   var sz=$('#mSizes');sz.innerHTML='';sz.hidden=!p.sizes.length;
@@ -1041,7 +1041,7 @@ function seoProducts(){
     var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
     var items=P.filter(function(p){return p.price!=null}).map(function(p,i){
       var im=(p.imgs&&p.imgs[0])||'img/logo.webp';
-      return{"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"sku":p.ref,"category":p.cat,"description":p.desc||p.name,"image":/^https?:/.test(im)?im:base+im,"brand":{"@type":"Brand","name":"HØZEIR"},"offers":{"@type":"Offer","priceCurrency":"AOA","price":String(unit(p)),"availability":p.sold?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":base}}};
+      return{"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"sku":p.ref,"category":p.cat,"description":p.desc||p.name,"image":/^https?:/.test(im)?im:base+im,"brand":{"@type":"Brand","name":p.brand||"HØZEIR"},"offers":{"@type":"Offer","priceCurrency":"AOA","price":String(unit(p)),"availability":p.sold?"https://schema.org/OutOfStock":"https://schema.org/InStock","url":base}}};
     });
     if(!items.length)return;
     var old=document.getElementById('ld-products');if(old)old.remove();

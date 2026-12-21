@@ -1,0 +1,19 @@
+# Mantém a base de dados do Supabase (plano gratuito) acordada.
+# Corre todos os dias e faz uma leitura simples. A chave abaixo é a chave pública
+# (publishable) que já está no site, não é segredo.
+name: Manter base de dados acordada
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler um produto
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_4KQtNK26fy3_Dr1VAJiT1Q_PgujLaI9" \
+            "https://mrgufwntnhctaqlnjzqp.supabase.co/rest/v1/products?select=ref&limit=1")
+          echo "Resposta: $code"
+          test "$code" = "200"
